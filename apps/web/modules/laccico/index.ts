@@ -83,9 +83,11 @@ export default defineNuxtModule({
       '/gtc': '/laccico-finest-waxed-laces/agb',
       '/en/gtc': '/en/laccico-finest-waxed-laces/terms-and-conditions',
       '/fr/gtc': '/fr/laccicolacetsfinscires/termes',
-      '/laccico-finest-waxed-laces/info/kontakt': '/contact',
-      '/en/laccico-finest-waxed-laces/info/contact': '/en/contact',
-      '/fr/laccicolacetsfinscires/info/contact': '/fr/contact',
+      // Kontaktseite liegt seit 29.11.2026 unter der Ceres-Adresse; die PWA-Systemadresse leitet dorthin
+      '/contact': '/laccico-finest-waxed-laces/info/kontakt',
+      '/de/contact': '/de/laccico-finest-waxed-laces/info/kontakt',
+      '/en/contact': '/en/laccico-finest-waxed-laces/info/contact',
+      '/fr/contact': '/fr/laccicolacetsfinscires/info/contact',
     };
     const routeRules = (nuxt.options.routeRules = nuxt.options.routeRules || {});
     Object.entries(systemseiten).forEach(([von, nach]) => {

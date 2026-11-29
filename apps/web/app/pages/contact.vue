@@ -160,6 +160,8 @@ import type { Locale } from '#i18n';
 
 defineI18nRoute({
   locales: process.env.LANGUAGELIST?.split(',') as Locale[],
+  // LACCICO: Adresse wie die Plenty-Kategorie bzw. der Ceres-Shop (steht so in der Plenty-Sitemap, N 29.11.2026)
+  paths: { de: '/laccico-finest-waxed-laces/info/kontakt', en: '/laccico-finest-waxed-laces/info/contact', fr: '/laccicolacetsfinscires/info/contact' },
 });
 
 definePageMeta({
