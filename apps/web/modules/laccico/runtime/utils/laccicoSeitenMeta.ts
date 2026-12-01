@@ -140,6 +140,12 @@ const META: Record<string, Record<Sprache, SeitenMeta>> = {
     en: { titel: 'Wishlist', beschreibung: 'Your saved shoelaces at LACCICO.' },
     fr: { titel: 'Liste de souhaits', beschreibung: 'Vos lacets enregistrés chez LACCICO.' },
   },
+  // Suche: vorher Shop-Standard „LACCICO | LACCICO“ (Prüfung Shop 6, 01.12.2026)
+  '/search': {
+    de: { titel: 'Suche', beschreibung: 'Gewachste Schnürsenkel bei LACCICO suchen.' },
+    en: { titel: 'Search', beschreibung: 'Search waxed shoelaces at LACCICO.' },
+    fr: { titel: 'Recherche', beschreibung: 'Rechercher des lacets cirés chez LACCICO.' },
+  },
   '/register': {
     de: { titel: 'Konto anlegen', beschreibung: 'Kundenkonto bei LACCICO anlegen, als Privatkunde oder als Firma.' },
     en: {

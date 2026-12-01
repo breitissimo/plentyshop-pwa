@@ -72,8 +72,17 @@ const laden = async () => {
     ergebnis.push(produkt);
   }
   passend.value = ergebnis.slice(0, MAX_KACHELN);
+  // Plenty liefert je angesehener Variante einen Eintrag; ein Artikel soll nur einmal erscheinen (01.12.2026).
+  const zuletztGesehen = new Set<string>();
   zuletzt.value = (await holen({ type: 'last_seen' }))
-    .filter((p) => !vorhanden.has(String(productGetters.getItemId(p))))
+    .filter((p) => {
+      const id = String(productGetters.getItemId(p));
+      if (vorhanden.has(id) || zuletztGesehen.has(id)) {
+        return false;
+      }
+      zuletztGesehen.add(id);
+      return true;
+    })
     .slice(0, MAX_KACHELN);
 };
 
