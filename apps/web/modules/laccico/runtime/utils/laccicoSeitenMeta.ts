@@ -146,6 +146,82 @@ const META: Record<string, Record<Sprache, SeitenMeta>> = {
     en: { titel: 'Search', beschreibung: 'Search waxed shoelaces at LACCICO.' },
     fr: { titel: 'Recherche', beschreibung: 'Rechercher des lacets cirés chez LACCICO.' },
   },
+  // Weitere Systemseiten ohne eigenen Titel (Prüfung 01.12.2026, vorher „LACCICO | LACCICO“)
+  '/haendler': {
+    de: { titel: 'Für Händler', beschreibung: 'LACCICO für Schuhmacher und Schuhhändler: gewachste Schnürsenkel zu Händlerpreisen.' },
+    en: { titel: 'For retailers', beschreibung: 'LACCICO for cobblers and shoe retailers: waxed shoelaces at trade prices.' },
+    fr: { titel: 'Pour revendeurs', beschreibung: 'LACCICO pour cordonniers et magasins de chaussures : lacets cirés à prix revendeur.' },
+  },
+  '/guest/login': {
+    de: { titel: 'Anmelden oder als Gast bestellen', beschreibung: 'Bei LACCICO anmelden oder als Gast bestellen.' },
+    en: { titel: 'Log in or order as guest', beschreibung: 'Log in to LACCICO or order as a guest.' },
+    fr: { titel: 'Se connecter ou commander en invité', beschreibung: 'Connectez-vous à LACCICO ou commandez en tant qu’invité.' },
+  },
+  '/readonly-checkout': {
+    de: { titel: 'Bestellung prüfen', beschreibung: 'Bestellung bei LACCICO prüfen und abschließen.' },
+    en: { titel: 'Review order', beschreibung: 'Review and complete your LACCICO order.' },
+    fr: { titel: 'Vérifier la commande', beschreibung: 'Vérifiez et finalisez votre commande LACCICO.' },
+  },
+  '/confirmation': {
+    de: { titel: 'Bestellbestätigung', beschreibung: 'Vielen Dank für Ihre Bestellung bei LACCICO.' },
+    en: { titel: 'Order confirmation', beschreibung: 'Thank you for your LACCICO order.' },
+    fr: { titel: 'Confirmation de commande', beschreibung: 'Merci pour votre commande LACCICO.' },
+  },
+  '/offer': {
+    de: { titel: 'Angebot', beschreibung: 'Ihr Angebot von LACCICO.' },
+    en: { titel: 'Offer', beschreibung: 'Your offer from LACCICO.' },
+    fr: { titel: 'Offre', beschreibung: 'Votre offre de LACCICO.' },
+  },
+  '/password-reset': {
+    de: { titel: 'Passwort zurücksetzen', beschreibung: 'Passwort für Ihr LACCICO-Konto zurücksetzen.' },
+    en: { titel: 'Reset password', beschreibung: 'Reset the password of your LACCICO account.' },
+    fr: { titel: 'Réinitialiser le mot de passe', beschreibung: 'Réinitialisez le mot de passe de votre compte LACCICO.' },
+  },
+  '/offline': {
+    de: { titel: 'Keine Verbindung', beschreibung: 'Keine Internetverbindung.' },
+    en: { titel: 'Offline', beschreibung: 'No internet connection.' },
+    fr: { titel: 'Hors ligne', beschreibung: 'Pas de connexion Internet.' },
+  },
+  '/my-account': {
+    de: { titel: 'Mein Konto', beschreibung: 'Ihr Kundenkonto bei LACCICO.' },
+    en: { titel: 'My account', beschreibung: 'Your LACCICO customer account.' },
+    fr: { titel: 'Mon compte', beschreibung: 'Votre compte client LACCICO.' },
+  },
+  '/my-account/personal-data': {
+    de: { titel: 'Persönliche Daten', beschreibung: 'Persönliche Daten in Ihrem LACCICO-Konto.' },
+    en: { titel: 'Personal data', beschreibung: 'Personal data in your LACCICO account.' },
+    fr: { titel: 'Données personnelles', beschreibung: 'Données personnelles de votre compte LACCICO.' },
+  },
+  '/my-account/billing-details': {
+    de: { titel: 'Rechnungsadressen', beschreibung: 'Rechnungsadressen in Ihrem LACCICO-Konto.' },
+    en: { titel: 'Billing addresses', beschreibung: 'Billing addresses in your LACCICO account.' },
+    fr: { titel: 'Adresses de facturation', beschreibung: 'Adresses de facturation de votre compte LACCICO.' },
+  },
+  '/my-account/shipping-details': {
+    de: { titel: 'Lieferadressen', beschreibung: 'Lieferadressen in Ihrem LACCICO-Konto.' },
+    en: { titel: 'Shipping addresses', beschreibung: 'Shipping addresses in your LACCICO account.' },
+    fr: { titel: 'Adresses de livraison', beschreibung: 'Adresses de livraison de votre compte LACCICO.' },
+  },
+  '/my-account/my-orders': {
+    de: { titel: 'Meine Bestellungen', beschreibung: 'Ihre Bestellungen bei LACCICO.' },
+    en: { titel: 'My orders', beschreibung: 'Your LACCICO orders.' },
+    fr: { titel: 'Mes commandes', beschreibung: 'Vos commandes LACCICO.' },
+  },
+  '/my-account/returns': {
+    de: { titel: 'Meine Retouren', beschreibung: 'Ihre Retouren bei LACCICO.' },
+    en: { titel: 'My returns', beschreibung: 'Your LACCICO returns.' },
+    fr: { titel: 'Mes retours', beschreibung: 'Vos retours LACCICO.' },
+  },
+  '/my-account/new-return': {
+    de: { titel: 'Retoure anmelden', beschreibung: 'Retoure bei LACCICO anmelden.' },
+    en: { titel: 'Register a return', beschreibung: 'Register a return with LACCICO.' },
+    fr: { titel: 'Déclarer un retour', beschreibung: 'Déclarez un retour auprès de LACCICO.' },
+  },
+  '/my-account/wishlist': {
+    de: { titel: 'Wunschliste', beschreibung: 'Ihre gemerkten Schnürsenkel bei LACCICO.' },
+    en: { titel: 'Wishlist', beschreibung: 'Your saved shoelaces at LACCICO.' },
+    fr: { titel: 'Liste de souhaits', beschreibung: 'Vos lacets enregistrés chez LACCICO.' },
+  },
   '/register': {
     de: { titel: 'Konto anlegen', beschreibung: 'Kundenkonto bei LACCICO anlegen, als Privatkunde oder als Firma.' },
     en: {
@@ -197,10 +273,20 @@ const ADRESSE_ZU_SCHLUESSEL: Record<string, string> = {
   '/panier': '/cart',
 };
 
+/** Seiten mit Kennungen in der Adresse (/confirmation/123/abc) → Schlüssel ohne Kennungen (01.12.2026) */
+const MIT_KENNUNG = [
+  '/confirmation',
+  '/offer',
+  '/password-reset',
+  '/my-account/my-orders',
+  '/my-account/new-return',
+];
+
 const grundpfad = (pfad: string): string => {
   const ohneSprache = pfad.replace(/^\/(de|en|fr)(?=\/|$)/, '') || '/';
   const ohneSchraegstrich = ohneSprache.length > 1 ? ohneSprache.replace(/\/$/, '') : ohneSprache;
-  return ADRESSE_ZU_SCHLUESSEL[ohneSchraegstrich] ?? ohneSchraegstrich;
+  const mitKennung = MIT_KENNUNG.find((vorne) => ohneSchraegstrich.startsWith(`${vorne}/`));
+  return ADRESSE_ZU_SCHLUESSEL[ohneSchraegstrich] ?? mitKennung ?? ohneSchraegstrich;
 };
 
 export const laccicoSeitenMeta = (pfad: string): SeitenMeta | undefined => META[grundpfad(pfad)]?.[sprache()];

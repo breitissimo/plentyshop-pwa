@@ -16,11 +16,13 @@ export const usePageTitle = () => {
 
   useHead({
     titleTemplate: (titleChunk) => {
-      if (titleChunk) {
-        return `${titleChunk} | ${titleSuffix.value}`;
+      const teil = titleChunk || defaultTitle.value;
+      // LACCICO (01.12.2026): Ist der Seitentitel gleich dem Anhang, nur einmal zeigen, nie „LACCICO | LACCICO“.
+      if (!teil || teil === titleSuffix.value) {
+        return titleSuffix.value;
       }
 
-      return `${defaultTitle.value} | ${titleSuffix.value}`;
+      return `${teil} | ${titleSuffix.value}`;
     },
   });
 };
