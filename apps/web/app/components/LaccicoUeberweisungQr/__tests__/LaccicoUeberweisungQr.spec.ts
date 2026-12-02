@@ -5,6 +5,7 @@ import LaccicoUeberweisungQr from '../LaccicoUeberweisungQr.vue';
 type TestAuftrag = {
   id: string;
   bezahlt: boolean;
+  status: number;
   waehrung: string;
   summe: number;
   bank: { accountOwner: string; iban: string; swift: string } | null;
@@ -23,12 +24,14 @@ vi.mock('@plentymarkets/shop-api', () => ({
   },
   orderConfirmationGetters: {
     isOrderPaid: (order: TestAuftrag) => order.bezahlt,
+    orderStatusValidForPayment: (order: TestAuftrag) => order.status <= 3.4,
   },
 }));
 
 const VORKASSE: TestAuftrag = {
   id: '164456',
   bezahlt: false,
+  status: 3,
   waehrung: 'EUR',
   summe: 23.9,
   bank: { accountOwner: 'Alexander Breitenbach', iban: 'DE89 3704 0044 0532 0130 00', swift: 'BYLADEM1001' },
@@ -52,6 +55,10 @@ describe('LaccicoUeberweisungQr', () => {
 
   it('should show nothing when the order is already paid', () => {
     expect(zeichne({ ...VORKASSE, bezahlt: true }).html()).not.toContain('laccico-ueberweisung-qr');
+  });
+
+  it('should show nothing for cancelled orders', () => {
+    expect(zeichne({ ...VORKASSE, status: 8 }).html()).not.toContain('laccico-ueberweisung-qr');
   });
 
   it('should show nothing for currencies other than EUR', () => {

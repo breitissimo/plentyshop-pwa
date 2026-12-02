@@ -58,7 +58,12 @@ const verwendungszweck = computed(() => `Auftrag ${orderGetters.getId(props.orde
 
 const giroCode = computed(() => {
   const bankDetails = orderGetters.getOrderPaymentBankDetails(props.order);
-  if (!bankDetails || orderConfirmationGetters.isOrderPaid(props.order)) {
+  // Nicht bei bezahlten oder stornierten Aufträgen: Plentys Regel „Zahlung möglich bis Status 3.4“ (Vorkasse startet mit 3, Storno 8).
+  if (
+    !bankDetails ||
+    orderConfirmationGetters.isOrderPaid(props.order) ||
+    !orderConfirmationGetters.orderStatusValidForPayment(props.order)
+  ) {
     return null;
   }
   if (orderGetters.getCurrency(props.order) !== 'EUR') {
