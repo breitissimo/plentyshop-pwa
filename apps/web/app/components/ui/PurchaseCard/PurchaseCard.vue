@@ -41,7 +41,8 @@
               </p>
             </template>
             <template v-if="key === 'price' && configuration?.fields.price">
-              <div class="flex space-x-2">
+              <!-- LACCICO: am Handy umbrechen, Mengenrabatt unter dem Preis statt daneben (Zettel N 03.12.2026) -->
+              <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
                 <!-- LACCICO: Preis je Paar für die gewählte Menge, Händlerstaffel bzw. Mengenrabatt mit Streichpreis (Zettel N 25.11. (5)) -->
                 <Price :crossed-price="laccicoPreis.durchgestrichen" :price="laccicoPreis.preis" />
                 <span
@@ -58,9 +59,9 @@
                     t('product.bundleSavings', { percent: productBundleGetters.getBundleDiscount(product) })
                   }}</UiTag>
                 </div>
-                <!-- LACCICO: Mengenrabatt bzw. Händlerstaffel direkt neben dem Preis wie Ceres (N 20.11.2026) -->
+                <!-- LACCICO: Mengenrabatt bzw. Händlerstaffel direkt neben dem Preis wie Ceres (N 20.11.2026), am Handy darunter -->
                 <LaccicoPreisHinweis
-                  class="self-center !mt-0"
+                  class="self-center !mt-0 basis-full @md:basis-auto"
                   name="LaccicoPreisHinweis"
                   type="content"
                   :content="{ haendlerKlasse: 7 }"

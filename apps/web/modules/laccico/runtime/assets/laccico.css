@@ -287,6 +287,10 @@ main [data-testid='details-list'] details > summary.laccico-faq-aktiv {
   [data-testid='category-sort-filter'] > * { flex: 1 1 100%; }
   [data-testid='category-sort-filter'] aside > div { flex-wrap: wrap; }
   [data-testid='category-sort-filter'] .laccico-filterfeld { display: none !important; }
+  /* Schon vor dem Skript zugeklappt: sonst stand die Leiste beim Laden mit allen Filtern offen da und schnappte
+     dann zusammen (Zettel N 03.12.2026). Gleiche Erkennung wie filter-knopf.client.ts. */
+  [data-testid='category-sort-filter']:not(.laccico-filter-offen)
+    aside > div > div:has([data-testid^='category-filter-'], input[type='checkbox']) { display: none !important; }
   [data-testid='category-sort-filter'].laccico-filter-offen .laccico-filterfeld {
     order: 10;
     flex: 1 1 100%;

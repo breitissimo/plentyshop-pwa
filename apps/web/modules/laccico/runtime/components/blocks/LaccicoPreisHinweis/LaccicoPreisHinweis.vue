@@ -11,7 +11,8 @@
     <!-- Mengenrabatt als Liste, ohne „auch gemischt …“ (Zettel N 25.11. (5)) -->
     <template v-else-if="!istHaendler">
       <b>{{ text.rabattTitel }}</b>
-      <ul class="list-disc pl-5" data-testid="laccico-rabatt-liste">
+      <!-- am Handy als fortlaufende Zeile mit „·“, damit der Hinweis unter dem Preis wenig Platz braucht (Zettel N 03.12.2026) -->
+      <ul class="list-disc pl-5 laccico-rabatt-liste" data-testid="laccico-rabatt-liste">
         <li v-for="stufe in text.stufen" :key="stufe">{{ stufe }}</li>
       </ul>
       {{ text.rabattFuss }}
@@ -77,3 +78,27 @@ const haendlerStaffel = computed<LaccicoStaffel[]>(() => {
     .sort((a, b) => Number(a.quantity) - Number(b.quantity));
 });
 </script>
+
+<style scoped>
+@container (width < 768px) {
+  .laccico-rabatt-liste {
+    display: inline;
+    margin-left: 0.25em;
+    padding: 0;
+    list-style: none;
+  }
+  /* eine Stufe nie umbrechen („12 €“ stand sonst getrennt) */
+  .laccico-rabatt-liste li {
+    display: inline-block;
+    margin-right: 0.3em;
+    white-space: nowrap;
+  }
+  .laccico-rabatt-liste li:not(:last-child)::after {
+    content: ' ·';
+  }
+  .laccico-rabatt-liste::after {
+    content: '';
+    display: block;
+  }
+}
+</style>
