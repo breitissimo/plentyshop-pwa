@@ -69,3 +69,13 @@ export type LaccicoWunschWahl = { sortierung: LaccicoWunschSortierung; serien: s
 
 /** Was die Wunschliste je Artikel zum Filtern braucht */
 export type LaccicoWunschMerkmale = { serie: string; farbe: string; preis: number };
+
+/** Zustand des Artikelfensters (laccicoArtikelFenster.ts) */
+export type LaccicoFensterZustand = {
+  offen: boolean;
+  itemId: string;
+  variationId: string;
+  pfad: string;
+  /** Zähler, damit das Fenster bei jedem Öffnen neu lädt (auch derselbe Artikel) */
+  nummer: number;
+};

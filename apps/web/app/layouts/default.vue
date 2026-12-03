@@ -14,6 +14,8 @@
     <!-- LACCICO: Händler-Bestellliste als Leiste am unteren Rand, nur Kundenklasse 7 (N 23.11.2026) -->
     <ClientOnly>
       <LaccicoHaendlerListe />
+      <!-- LACCICO: Artikelansicht als Fenster über der Kategorie (N 03.12.2026, Vorbild Knuspr) -->
+      <LaccicoArtikelFenster />
     </ClientOnly>
     <LazyQuickCheckout v-if="isOpen" :product="product" />
   </div>
@@ -22,6 +24,7 @@
 <script setup lang="ts">
 import type { DefaultLayoutProps } from '~/layouts/types';
 import LaccicoHaendlerListe from '~~/modules/laccico/runtime/components/LaccicoHaendlerListe.vue';
+import LaccicoArtikelFenster from '~~/modules/laccico/runtime/components/LaccicoArtikelFenster.vue';
 
 defineProps<DefaultLayoutProps>();
 

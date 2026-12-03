@@ -7,6 +7,7 @@ import type {
   UseProductAttributesState,
 } from './types';
 import type { Product, VariationMapProductVariation } from '@plentymarkets/shop-api';
+import { useLaccicoArtikelFenster } from '~~/modules/laccico/runtime/utils/laccicoArtikelFenster';
 
 /**
  * @description Composable for handling product attributes.
@@ -37,6 +38,15 @@ export const useProductAttributes = (): UseProductAttributesReturn => {
    */
   const changeVariationId = (variationId: number): void => {
     if (state.value.variationId === variationId) return;
+
+    // LACCICO: im Artikelfenster (über der Kategorie) keine Seite wechseln, nur Variante nachladen und Adresse anpassen
+    const fenster = useLaccicoArtikelFenster();
+    if (fenster.istOffen.value) {
+      state.value.variationId = variationId;
+      fenster.adresseSetzen(updateProductURLPathForVariation(fenster.zustand.value.pfad, state.value.itemId, variationId));
+      fenster.zustand.value.variationId = String(variationId);
+      return;
+    }
 
     const route = useRoute();
 

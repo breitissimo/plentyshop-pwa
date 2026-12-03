@@ -136,6 +136,7 @@
             class="no-underline"
             variant="secondary"
             data-testid="productcard-name"
+            @click.capture="artikelFensterKlick"
           >
             {{ name }}
           </UiLink>
@@ -235,6 +236,7 @@ import type { BasketItemOrderParamsProperty, Product, DoAddItemParams } from '@p
 import LaccicoKartenKauf from '~~/modules/laccico/runtime/components/LaccicoKartenKauf.vue';
 import LaccicoPlaketten from '~~/modules/laccico/runtime/components/LaccicoPlaketten.vue';
 import LaccicoKartenHerz from '~~/modules/laccico/runtime/components/LaccicoKartenHerz.vue';
+import { useLaccicoArtikelFenster } from '~~/modules/laccico/runtime/utils/laccicoArtikelFenster';
 import type { LaccicoKartenWahl, LaccicoShopStaffel } from '~~/modules/laccico/runtime/utils/types';
 import { laccicoEndkundenPreis, laccicoProzent } from '~~/modules/laccico/runtime/utils/laccicoKarte';
 
@@ -377,6 +379,28 @@ const wischKlick = (e: Event) => {
     e.preventDefault();
     e.stopPropagation();
     gewischt = false;
+    return;
+  }
+  artikelFensterKlick(e);
+};
+
+// LACCICO (N 03.12.2026, Vorbild Knuspr): Klick auf Bild oder Name öffnet den Artikel im Fenster.
+// Strg/Umschalt/Mittelklick, Editor und Artikelseite selbst bleiben beim normalen Link.
+const artikelFenster = useLaccicoArtikelFenster();
+const { isInEditor } = useEditorState();
+const kachelRoute = useRoute();
+const artikelFensterKlick = (e: Event) => {
+  const maus = e as MouseEvent;
+  if (maus.defaultPrevented || maus.button > 0 || maus.ctrlKey || maus.metaKey || maus.shiftKey || maus.altKey) {
+    return;
+  }
+  if (isInEditor.value || kachelRoute.meta.type === 'product' || isGlobalProductCategoryTemplate?.value) {
+    return;
+  }
+  const varianteImLink = productGetters.shouldAppendVariationToLink(product.value) ? variationId.value : undefined;
+  if (artikelFenster.oeffnen(productGetters.getItemId(product.value), varianteImLink, productPath.value)) {
+    e.preventDefault();
+    e.stopPropagation();
   }
 };
 
