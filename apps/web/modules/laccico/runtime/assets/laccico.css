@@ -372,11 +372,17 @@ main [data-testid='details-list'] details > summary.laccico-faq-aktiv {
 }
 
 /* Artikelansicht (N 19.11.2026): Details, Style Guide, Bewertungen gleich aussehend, offen wie zu, keine Farbflaechen */
+/* Artikelfenster (N 03.12.2026): dieselben Regeln mit .laccico-artikelfenster, weil das Fenster außerhalb von <main> liegt */
 main [data-testid='item-text'] > summary,
 main [data-testid='technical-data'] > summary,
 main [data-testid='item-data'] > summary,
 main [data-testid='laccico-produktsicherheit'] summary,
-main [data-testid='reviews-accordion'] summary {
+main [data-testid='reviews-accordion'] summary,
+.laccico-artikelfenster [data-testid='item-text'] > summary,
+.laccico-artikelfenster [data-testid='technical-data'] > summary,
+.laccico-artikelfenster [data-testid='item-data'] > summary,
+.laccico-artikelfenster [data-testid='laccico-produktsicherheit'] summary,
+.laccico-artikelfenster [data-testid='reviews-accordion'] summary {
   background: transparent !important;
   border-radius: 0 !important;
   border-bottom: 1px solid #e5e5e5;
@@ -389,7 +395,14 @@ main [data-testid='reviews-accordion'] summary h2,
 main [data-testid='item-data'] > summary h2,
 main [data-testid='laccico-produktsicherheit'] summary h2,
 main [data-testid='item-text'] > summary,
-main [data-testid='technical-data'] > summary {
+main [data-testid='technical-data'] > summary,
+.laccico-artikelfenster [data-testid='item-text'] > summary h2,
+.laccico-artikelfenster [data-testid='technical-data'] > summary h2,
+.laccico-artikelfenster [data-testid='reviews-accordion'] summary h2,
+.laccico-artikelfenster [data-testid='item-data'] > summary h2,
+.laccico-artikelfenster [data-testid='laccico-produktsicherheit'] summary h2,
+.laccico-artikelfenster [data-testid='item-text'] > summary,
+.laccico-artikelfenster [data-testid='technical-data'] > summary {
   font-size: 1.25rem !important;
   font-weight: 600 !important;
   line-height: 1.4 !important;
@@ -398,12 +411,19 @@ main [data-testid='item-text'] > summary:hover,
 main [data-testid='technical-data'] > summary:hover,
 main [data-testid='item-data'] > summary:hover,
 main [data-testid='laccico-produktsicherheit'] summary:hover,
-main [data-testid='reviews-accordion'] summary:hover {
+main [data-testid='reviews-accordion'] summary:hover,
+.laccico-artikelfenster [data-testid='item-text'] > summary:hover,
+.laccico-artikelfenster [data-testid='technical-data'] > summary:hover,
+.laccico-artikelfenster [data-testid='item-data'] > summary:hover,
+.laccico-artikelfenster [data-testid='laccico-produktsicherheit'] summary:hover,
+.laccico-artikelfenster [data-testid='reviews-accordion'] summary:hover {
   background: #f8f9fa !important;
 }
 /* Technische Daten ohne eigenen Einzug wie die anderen Reiter; keine zweite Linie unter offenen Reitern (N 20.11.: doppelte Trennlinie) */
-main [data-testid='item-data'] > summary { padding-left: 0 !important; padding-right: 0 !important; }
-main :is([data-testid='item-text-block'], [data-testid='technical-data-block'], [data-testid='item-data-block']) [data-testid='divider'] { display: none; }
+main [data-testid='item-data'] > summary,
+.laccico-artikelfenster [data-testid='item-data'] > summary { padding-left: 0 !important; padding-right: 0 !important; }
+main :is([data-testid='item-text-block'], [data-testid='technical-data-block'], [data-testid='item-data-block']) [data-testid='divider'],
+.laccico-artikelfenster :is([data-testid='item-text-block'], [data-testid='technical-data-block'], [data-testid='item-data-block']) [data-testid='divider'] { display: none; }
 .laccico-bewertung-hinweis {
   color: #6b6b6b;
   font-size: 0.875rem;
@@ -715,7 +735,17 @@ footer [data-testid='text-card']:is([style*='background-color:#'],[style*='backg
   main [data-testid='item-data'] > summary,
   main [data-testid='item-data'] > summary h2,
   main [data-testid='reviews-accordion'] summary h2,
-  main [data-testid='laccico-produktsicherheit'] summary h2 {
+  main [data-testid='laccico-produktsicherheit'] summary h2,
+  .laccico-artikelfenster details > summary,
+  .laccico-artikelfenster details > summary *,
+  .laccico-artikelfenster [data-testid='item-text'] > summary,
+  .laccico-artikelfenster [data-testid='item-text'] > summary h2,
+  .laccico-artikelfenster [data-testid='technical-data'] > summary,
+  .laccico-artikelfenster [data-testid='technical-data'] > summary h2,
+  .laccico-artikelfenster [data-testid='item-data'] > summary,
+  .laccico-artikelfenster [data-testid='item-data'] > summary h2,
+  .laccico-artikelfenster [data-testid='reviews-accordion'] summary h2,
+  .laccico-artikelfenster [data-testid='laccico-produktsicherheit'] summary h2 {
     font-size: 1rem !important;
     font-weight: 400 !important;
     line-height: 1.4 !important;
