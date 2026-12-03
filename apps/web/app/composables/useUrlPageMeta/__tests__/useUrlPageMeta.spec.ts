@@ -232,6 +232,18 @@ describe('useUrlPageMeta', () => {
       expect(robotsContent.value).toBe('index, follow');
     });
 
+    it('should prefer the language detail metaRobots over category.robots', () => {
+      const category = buildCategory({
+        robots: 'NOINDEX',
+        details: [{ lang: 'de', metaRobots: 'ALL' }],
+      } as Partial<Category>);
+
+      const { getCategoryRobotsContent } = useUrlPageMeta();
+      const robotsContent = getCategoryRobotsContent(ref(buildFacet({ category })));
+
+      expect(robotsContent.value).toBe('ALL');
+    });
+
     it('should return "noindex, follow" once the current page exceeds the max indexed page', async () => {
       await navigateToRoute('/category?page=3');
       maxIndexedPage.value = 1;

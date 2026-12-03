@@ -242,6 +242,12 @@ export const useUrlPageMeta: UseUrlPageMetaReturn = () => {
       if (currentPage.value >= maxIndexedPage.value + 1) {
         return 'noindex, follow';
       }
+      // LACCICO (N 03.12.2026): Die Shop-API liefert in `category.robots` für alle Kategorien „NOINDEX“, obwohl
+      // in Plenty je Sprache „ALL“ eingetragen ist (Prüfliste 6.4). Maßgeblich ist der Plenty-Wert der Sprache.
+      const metaRobots = categoryGetters.getCategoryDetails(productsCatalog.value.category)?.metaRobots;
+      if (metaRobots) {
+        return metaRobots;
+      }
       return categoryGetters.getCategoryRobots(productsCatalog.value.category);
     });
   };
