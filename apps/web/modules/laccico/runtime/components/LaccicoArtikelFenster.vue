@@ -151,8 +151,11 @@ const krumeKlick = async (e: MouseEvent, link: string) => {
   await navigateTo(ziel, { replace: true });
 };
 
+// Klicks im Schnellkauf-Fenster („Zum Warenkorb hinzugefügt“) liegen außerhalb dieses Fensters und dürfen es
+// nicht schließen: sonst bricht das Zurück (history.back) die Fahrt zu Warenkorb/Kasse ab (N 03.12.2026)
+const { isOpen: schnellkaufOffen } = useQuickCheckout();
 const schliessenWunsch = (wert: boolean) => {
-  if (!wert) {
+  if (!wert && !schnellkaufOffen.value) {
     fenster.schliessen();
   }
 };
@@ -163,11 +166,12 @@ const beimZurueck = () => {
     fenster.zuruecksetzen();
   }
 };
-// Seitenwechsel aus dem Fenster heraus (Link, Brotkrume) → Fenster zu
+// Seitenwechsel aus dem Fenster heraus (Link, Brotkrume, Warenkorb) → Fenster zu.
+// Das Fenster selbst ändert route.path nie (pushState am Router vorbei), also ist jeder Wechsel ein echter Seitenwechsel.
 watch(
   () => route.path,
   () => {
-    if (zustand.value.offen && !fenster.eigenerVerlaufseintrag()) {
+    if (zustand.value.offen) {
       fenster.zuruecksetzen();
     }
   },
@@ -181,13 +185,14 @@ watch(
   },
 );
 
+// Jede Seite bringt ihr eigenes Layout mit (NuxtLayout in der Seite), das Fenster wird also bei jedem Seitenwechsel
+// neu eingehängt: dann ist es zu (sonst stünde es nach „Warenkorb ansehen“ über dem Warenkorb, N 03.12.2026)
 onMounted(() => {
   globalThis.addEventListener('popstate', beimZurueck);
-  if (zustand.value.offen) {
-    artikelLaden(true);
-  }
+  fenster.zuruecksetzen();
 });
 onBeforeUnmount(() => {
+  fenster.zuruecksetzen();
   globalThis.removeEventListener('popstate', beimZurueck);
   document.documentElement.classList.remove('laccico-fenster-offen');
 });

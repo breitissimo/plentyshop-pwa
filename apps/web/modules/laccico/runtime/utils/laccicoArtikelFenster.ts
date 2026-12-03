@@ -15,24 +15,32 @@ export const useLaccicoArtikelFenster = () => {
     variationId: '',
     pfad: '',
     nummer: 0,
+    kennung: '',
   }));
 
+  // Der Router übernimmt fremde Felder aus history.state in spätere Einträge (z. B. Warenkorb nach „Warenkorb ansehen“);
+  // darum zählt nur die Kennung des gerade offenen Fensters, nicht irgendein alter Merker.
   const eigenerVerlaufseintrag = () =>
-    import.meta.client && Boolean((globalThis.history?.state as Record<string, unknown> | null)?.[MERKER]);
+    import.meta.client &&
+    zustand.value.offen &&
+    Boolean(zustand.value.kennung) &&
+    (globalThis.history?.state as Record<string, unknown> | null)?.[MERKER] === zustand.value.kennung;
 
   /** Öffnet den Artikel im Fenster. Liefert false, wenn das Fenster hier nicht passt (dann normal verlinken). */
   const oeffnen = (itemId: string | number, variationId: string | number | undefined, pfad: string): boolean => {
     if (!import.meta.client || !itemId) return false;
     const neu = !zustand.value.offen;
+    const kennung = neu ? `${Date.now()}-${Math.random().toString(36).slice(2, 8)}` : zustand.value.kennung;
     zustand.value = {
       offen: true,
       itemId: String(itemId),
       variationId: variationId ? String(variationId) : '',
       pfad,
       nummer: zustand.value.nummer + 1,
+      kennung,
     };
-    const state = { ...(globalThis.history.state ?? {}), [MERKER]: true };
-    if (neu || !eigenerVerlaufseintrag()) globalThis.history.pushState(state, '', pfad);
+    const state = { ...(globalThis.history.state ?? {}), [MERKER]: kennung };
+    if (neu) globalThis.history.pushState(state, '', pfad);
     else globalThis.history.replaceState(state, '', pfad);
     return true;
   };
@@ -56,7 +64,7 @@ export const useLaccicoArtikelFenster = () => {
   const adresseSetzen = (pfad: string) => {
     if (!import.meta.client || !zustand.value.offen) return;
     zustand.value.pfad = pfad;
-    globalThis.history.replaceState({ ...(globalThis.history.state ?? {}), [MERKER]: true }, '', pfad);
+    globalThis.history.replaceState({ ...(globalThis.history.state ?? {}), [MERKER]: zustand.value.kennung }, '', pfad);
   };
 
   return {

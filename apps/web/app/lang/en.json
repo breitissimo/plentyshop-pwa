@@ -1086,7 +1086,7 @@
   },
   "quickCheckout": {
     "cartContains": "Your cart contains {count} item | Your cart contains {count} items",
-    "checkYourCart": "Check your cart",
+    "checkYourCart": "View your cart",
     "close": "Close quick checkout",
     "heading": "Added to shopping cart",
     "quantity": "Quantity",

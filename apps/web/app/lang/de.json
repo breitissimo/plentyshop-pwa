@@ -1086,7 +1086,7 @@
   },
   "quickCheckout": {
     "cartContains": "Ihr Warenkorb enthält {count} Artikel",
-    "checkYourCart": "Warenkorb prüfen",
+    "checkYourCart": "Warenkorb ansehen",
     "close": "Warenkorb-Bestätigung schließen",
     "heading": "Zum Warenkorb hinzugefügt",
     "quantity": "Anzahl",

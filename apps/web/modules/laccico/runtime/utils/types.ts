@@ -78,4 +78,6 @@ export type LaccicoFensterZustand = {
   pfad: string;
   /** Zähler, damit das Fenster bei jedem Öffnen neu lädt (auch derselbe Artikel) */
   nummer: number;
+  /** Zufällige Kennung je geöffnetem Fenster, steht im Verlaufseintrag (history.state) */
+  kennung: string;
 };

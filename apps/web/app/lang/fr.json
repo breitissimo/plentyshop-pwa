@@ -826,7 +826,7 @@
   },
   "quickCheckout": {
     "cartContains": "Votre panier contient {count} article | Votre panier contient {count} articles",
-    "checkYourCart": "Vérifier votre panier",
+    "checkYourCart": "Voir votre panier",
     "close": "Fermer l’aperçu du panier",
     "heading": "Ajouté au panier",
     "quantity": "Quantité",
