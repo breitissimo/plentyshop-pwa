@@ -212,10 +212,38 @@ const wischEnde = (ereignis: TouchEvent) => {
   offen.value = weg < 0;
 };
 
+// Die untere Navigationsleiste (Handy) erscheint oft erst nach dem Laden; einmaliges Messen ließ die Liste
+// darüberliegen und verdeckte „Mein Konto“ samt Abmelden (Zettel N 03.12.2026). Darum bei jeder Änderung neu messen.
+let beobachter: MutationObserver | undefined;
+let groessen: ResizeObserver | undefined;
+let gemessen: HTMLElement | null = null;
+
 const abstandMessen = () => {
   const leiste = document.querySelector<HTMLElement>('[data-testid="navbar-bottom"]');
-  abstandUnten.value = leiste && leiste.offsetParent !== null ? leiste.offsetHeight : 0;
+  if (leiste !== gemessen) {
+    groessen?.disconnect();
+    if (leiste) {
+      groessen?.observe(leiste);
+    }
+    gemessen = leiste;
+  }
+  // offsetParent ist bei fest stehenden Elementen immer null, darum über getClientRects prüfen, ob die Leiste angezeigt wird
+  const neu = leiste && leiste.getClientRects().length > 0 ? leiste.offsetHeight : 0;
+  if (neu !== abstandUnten.value) {
+    abstandUnten.value = neu;
+  }
 };
+
+// Höhe der Liste (Leiste + Reiter) für andere feste Knöpfe, z. B. das Cookie-Symbol (Zettel N 03.12.2026)
+watchEffect(() => {
+  if (!import.meta.client) {
+    return;
+  }
+  const html = document.documentElement;
+  html.classList.toggle('laccico-haendlerliste-an', istHaendler.value);
+  html.classList.toggle('laccico-haendlerliste-auf', istHaendler.value && offen.value);
+  html.style.setProperty('--laccico-haendlerliste-oben', `${abstandUnten.value + 56 + 32}px`);
+});
 
 // Neu hinzugefügt: Leiste kurz hervorheben, nicht aufklappen
 watch(zuletzt, () => {
@@ -239,13 +267,18 @@ onMounted(() => {
     },
     { immediate: true },
   );
+  groessen = new ResizeObserver(abstandMessen);
+  beobachter = new MutationObserver(abstandMessen);
+  beobachter.observe(document.body, { childList: true, subtree: true });
   abstandMessen();
-  setTimeout(abstandMessen, 1500);
   window.addEventListener('resize', abstandMessen);
 });
 
 onBeforeUnmount(() => {
   window.removeEventListener('resize', abstandMessen);
+  beobachter?.disconnect();
+  groessen?.disconnect();
+  document.documentElement.classList.remove('laccico-haendlerliste-an', 'laccico-haendlerliste-auf');
   clearTimeout(neuZeit);
   clearTimeout(bestandZeit);
 });
@@ -599,10 +632,94 @@ const drucken = () => {
   color: #666;
   margin-top: 0.75rem;
 }
+/* Beträge nie umbrechen („€“ rutschte in die nächste Zeile, Zettel N 03.12.2026) */
+.laccico-haendlerliste-tabelle td:nth-child(4),
+.laccico-haendlerliste-tabelle td:nth-child(5),
+.laccico-haendlerliste-tabelle tfoot td {
+  white-space: nowrap;
+}
+/*
+ * Handy (Zettel N 03.12.2026): Die Tabelle war breiter als der Bildschirm, Summe und × lagen außerhalb.
+ * Jede Zeile wird eine Karte: oben Artikel und ×, darunter Länge, Menge (mit Bestand) und Summe.
+ */
 @media (max-width: 640px) {
-  .laccico-haendlerliste-tabelle th:nth-child(4),
+  .laccico-haendlerliste-tabelle,
+  .laccico-haendlerliste-tabelle tbody,
+  .laccico-haendlerliste-tabelle tfoot {
+    display: block;
+  }
+  .laccico-haendlerliste-tabelle thead,
   .laccico-haendlerliste-tabelle td:nth-child(4) {
     display: none;
   }
+  .laccico-haendlerliste-tabelle tbody tr {
+    display: grid;
+    grid-template-columns: 3.75rem 1fr auto;
+    grid-template-areas:
+      'artikel artikel weg'
+      'laenge menge summe';
+    column-gap: 0.75rem;
+    align-items: start;
+    padding: 0.5rem 0.25rem 0.5rem 0.5rem;
+    border-bottom: 1px solid #e5e5e5;
+  }
+  .laccico-haendlerliste-tabelle tbody td {
+    padding: 0.25rem 0;
+    border: 0;
+  }
+  .laccico-haendlerliste-tabelle tbody td:nth-child(1) {
+    grid-area: artikel;
+  }
+  .laccico-haendlerliste-tabelle tbody td:nth-child(2) {
+    grid-area: laenge;
+    padding-top: 0.5rem;
+    white-space: nowrap;
+  }
+  .laccico-haendlerliste-tabelle tbody td:nth-child(3) {
+    grid-area: menge;
+    text-align: left;
+  }
+  .laccico-haendlerliste-tabelle tbody td:nth-child(5) {
+    grid-area: summe;
+    padding-top: 0.5rem;
+  }
+  .laccico-haendlerliste-tabelle tbody td:nth-child(6) {
+    grid-area: weg;
+  }
+  .laccico-haendlerliste-bestand {
+    white-space: normal;
+  }
+  /* × groß genug zum Tippen und mit Abstand zum Rand */
+  .laccico-haendlerliste-weg {
+    min-width: 44px;
+    min-height: 44px;
+    margin: -0.5rem 0;
+  }
+  .laccico-haendlerliste-tabelle tfoot tr {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    padding: 0.75rem 0.5rem;
+  }
+  .laccico-haendlerliste-tabelle tfoot td {
+    padding: 0;
+    border: 0;
+  }
+  .laccico-haendlerliste-tabelle tfoot td:last-child {
+    display: none;
+  }
+}
+</style>
+
+<style>
+/*
+ * Cookie-Symbol lag auf dem Reiter der Händlerliste (Zettel N 03.12.2026): bei Händlern über die Liste heben,
+ * bei offener Liste ausblenden. Höhe setzt LaccicoHaendlerListe.vue (--laccico-haendlerliste-oben).
+ */
+html.laccico-haendlerliste-an .z-cookiebar:has([data-testid='cookie-bar-open-btn']) {
+  bottom: calc(var(--laccico-haendlerliste-oben, 88px) + 8px) !important;
+}
+html.laccico-haendlerliste-auf .z-cookiebar:has([data-testid='cookie-bar-open-btn']) {
+  display: none;
 }
 </style>
