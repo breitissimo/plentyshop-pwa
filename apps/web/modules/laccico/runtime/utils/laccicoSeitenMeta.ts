@@ -78,7 +78,7 @@ const META: Record<string, Record<Sprache, SeitenMeta>> = {
   },
   '/cancellation-rights': {
     de: {
-      titel: '30 Tage Widerrufsrecht',
+      titel: '14 Tage Widerrufsrecht',
       beschreibung:
         'Informationen zum Widerrufsrecht bei LACCICO. So einfach geben Sie gewachste Schnürsenkel zurück, wenn diese nicht passen sollten.',
     },
@@ -88,8 +88,8 @@ const META: Record<string, Record<Sprache, SeitenMeta>> = {
         'Information on the right of withdrawal at LACCICO. How to return waxed shoelaces easily if they do not fit.',
     },
     fr: {
-      titel: 'Droit de rétractation de 30 jours',
-      beschreibung: 'LACCICO : vous bénéficiez d’un droit de rétractation de 30 jours pour vos achats de lacets.',
+      titel: 'Droit de rétractation de 14 jours',
+      beschreibung: 'LACCICO : vous bénéficiez d’un droit de rétractation de 14 jours pour vos achats de lacets.',
     },
   },
   '/cancellation-form': {
