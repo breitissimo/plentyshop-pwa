@@ -34,6 +34,19 @@ export const laccicoStaffelAus = (liste: LaccicoShopStaffel[] | undefined): Lacc
   return stufen.filter((s, i) => i === stufen.length - 1 || stufen[i + 1]?.ab !== s.ab);
 };
 
+/**
+ * Staffel einer Variante samt Einzelpreis „ab 1“: getGraduatedList liefert die erste Stufe nicht mit, ohne sie hatte die Liste
+ * unter der ersten Staffel (z. B. 1–2 Paar bei „ab 3“) keinen Preis (Befund N 03.12.2026, Test-Händler R3-CS Fuchsia 75 cm).
+ */
+export const laccicoStaffelMitEinzelpreis = (produkt: Product): LaccicoListenStaffel[] => {
+  const staffel = laccicoStaffelAus(productGetters.getGraduatedList(produkt) as LaccicoShopStaffel[]);
+  const einzel = Number(productGetters.getPrice(produkt)) || 0;
+  if (einzel > 0 && !staffel.some((s) => s.ab <= 1)) {
+    return [{ ab: 1, preis: einzel }, ...staffel];
+  }
+  return staffel;
+};
+
 /** Baut eine Listenzeile aus den Artikeldaten des Shops (aktuelle Variante des Produkts). */
 export const laccicoZeileAusProdukt = (produkt: Product, menge: number): LaccicoListenZeile => {
   const variationId = Number(productGetters.getVariationId(produkt));
@@ -46,7 +59,7 @@ export const laccicoZeileAusProdukt = (produkt: Product, menge: number): Laccico
     name: productGetters.getName(produkt) ?? '',
     laenge,
     menge: Math.max(1, Math.round(Number(menge) || 1)),
-    staffel: laccicoStaffelAus(productGetters.getGraduatedList(produkt) as LaccicoShopStaffel[]),
+    staffel: laccicoStaffelMitEinzelpreis(produkt),
   };
 };
 
@@ -68,7 +81,13 @@ export const useLaccicoHaendler = () => {
   const istHaendler = computed(
     () => testHaendler || (user.value as LaccicoKundeMitKlasse | null)?.classId === LACCICO_HAENDLER_KLASSE,
   );
-  return { istHaendler };
+  /** Firmenkunden (Klasse 3 und Händler Klasse 7) wählen auf der Kachel die Menge aus der Liste 1–100 (N 03.12.2026) */
+  const istFirma = computed(
+    () =>
+      istHaendler.value ||
+      [LACCICO_FIRMEN_KLASSE, LACCICO_HAENDLER_KLASSE].includes(Number((user.value as LaccicoKundeMitKlasse | null)?.classId)),
+  );
+  return { istHaendler, istFirma };
 };
 
 /** Menge für Artikel, die nur im Konto stehen (anderes Gerät): kleinste Händlerstaffel (N 25.11.2026) */
@@ -163,6 +182,16 @@ export const useLaccicoHaendlerListe = () => {
       return;
     }
     const kontoIds = new Set(imKonto.map((p) => Number(productGetters.getVariationId(p))));
+    // Zeilen, die vor dem 03.12.2026 ohne Einzelpreis gespeichert wurden, aus den Kontodaten nachrüsten
+    for (const zeile of zeilen.value) {
+      const produkt = imKonto.find((p) => Number(productGetters.getVariationId(p)) === zeile.variationId);
+      if (produkt && !zeile.staffel.some((s) => s.ab <= 1)) {
+        const staffel = laccicoStaffelMitEinzelpreis(produkt);
+        if (staffel.length) {
+          zeile.staffel = staffel;
+        }
+      }
+    }
     const browserIds = new Set(zeilen.value.map((z) => z.variationId));
     for (const produkt of imKonto) {
       if (!browserIds.has(Number(productGetters.getVariationId(produkt)))) {

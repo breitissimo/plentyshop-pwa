@@ -1,30 +1,101 @@
 <template>
-  <div class="laccico-kartenkauf" data-testid="laccico-kartenkauf">
+  <div
+    ref="wurzel"
+    class="laccico-kartenkauf"
+    :class="{ offen: offen }"
+    data-testid="laccico-kartenkauf"
+    @mouseleave="zeigerRaus"
+  >
     <!-- Länge und Menge nebeneinander, Knopf darunter über die volle Breite (N 22.11.2026) -->
-    <div class="laccico-kartenkauf-wahl">
-      <select
-        v-model="auswahl"
-        class="laccico-kartenkauf-laenge"
-        :aria-label="text.laenge"
-        data-testid="laccico-karte-laenge"
-        @focus="laden"
-        @pointerdown="laden"
+    <!-- Zettel N 03.12.2026: aufgeklappt erst nach Klick auf „+“ am Kachelbild (Vorbild Knuspr) oder bei gewählter Länge in der Seitenleiste;
+         liegt über dem unteren Bildrand: oben die Länge, darunter für Endkunden „− Menge +“ wie bei Knuspr (ändert direkt den Warenkorb),
+         für Firmenkunden die Mengenliste 1–100 mit Warenkorb-Knopf (N 03.12.2026), dazu „×“ (schließt wieder) -->
+    <select
+      v-if="offen"
+      ref="laengeFeld"
+      v-model="auswahl"
+      class="laccico-kartenkauf-laenge"
+      :class="{ 'laccico-laenge-fehlt': laengeFehlt }"
+      :aria-label="text.laenge"
+      data-testid="laccico-karte-laenge"
+      @change="auswahlFertig"
+      @focus="laden"
+      @pointerdown="laden"
+    >
+      <option value="">{{ geladen ? text.waehlen : laedt ? '…' : text.waehlen }}</option>
+      <option v-for="o in optionen" :key="o.variationId" :value="String(o.variationId)" :disabled="!o.verkaeuflich && !istHaendler">
+        {{ o.laenge }}{{ o.verkaeuflich || istHaendler ? '' : ' – ' + text.ausverkauft }}
+      </option>
+    </select>
+    <!-- Endkunden (N 03.12.2026): das „+“ bleibt immer „+“ an derselben Stelle. 1. Klick klappt die Länge auf, jeder weitere Klick
+         legt 1 Paar der gewählten Länge in den Warenkorb (ohne Länge: Längenauswahl wird hervorgehoben). Links davon „− Anzahl“,
+         solange etwas im Warenkorb liegt, sonst „×“ zum Zuklappen. -->
+    <div v-if="offen && !istFirma" class="laccico-kartenkauf-stepper" data-testid="laccico-karte-stepper">
+      <!-- Leiste wie Knuspr (Bild N 03.12.2026): links „−“ (bzw. „×“, solange nichts im Warenkorb liegt), Mitte Menge 1–100, rechts das „+“ -->
+      <button
+        v-if="imKorb"
+        type="button"
+        class="laccico-kartenkauf-schritt"
+        :disabled="sendet"
+        :aria-label="text.weniger"
+        data-testid="laccico-karte-minus"
+        @click="schritt(-1)"
       >
-        <option value="">{{ geladen ? text.waehlen : laedt ? '…' : text.waehlen }}</option>
-        <option v-for="o in optionen" :key="o.variationId" :value="String(o.variationId)" :disabled="!o.verkaeuflich && !istHaendler">
-          {{ o.laenge }}{{ o.verkaeuflich || istHaendler ? '' : ' – ' + text.ausverkauft }}
-        </option>
-      </select>
-      <!-- Menge per Auswahl, ohne Tastatur (N 22.11.2026); 25/50/100 = Händlerstaffeln -->
-      <select v-model.number="menge" class="laccico-kartenkauf-menge" :aria-label="text.menge" data-testid="laccico-karte-menge">
+        <SfIconRemove size="sm" />
+      </button>
+      <button v-else type="button" class="laccico-kartenkauf-schritt" :aria-label="text.schliessen" data-testid="laccico-karte-zu" @click="emit('schliessen')">
+        <SfIconClose size="sm" />
+      </button>
+      <select
+        :value="imKorb || menge"
+        class="laccico-kartenkauf-anzahl"
+        :class="{ 'im-korb': imKorb }"
+        :aria-label="imKorb ? text.imKorb : text.menge"
+        :disabled="sendet"
+        data-testid="laccico-karte-anzahl"
+        @change="mengeGewaehlt($event)"
+      >
         <option v-for="m in MENGEN" :key="m" :value="m">{{ m }}</option>
       </select>
     </div>
-    <div class="laccico-kartenkauf-zeile">
-      <UiButton size="sm" class="w-full" :disabled="!auswahl || sendet" data-testid="laccico-karte-warenkorb" @click="inWarenkorb">
+    <button
+      v-if="!(offen && istFirma)"
+      type="button"
+      class="laccico-plus"
+      :disabled="sendet"
+      :aria-label="offen && auswahl ? text.mehr : text.kaufen"
+      :title="offen && !auswahl ? text.erstLaenge : undefined"
+      data-testid="laccico-karten-plus"
+      @mouseenter="plusHover"
+      @click.prevent.stop="plusKlick"
+    >
+      <SfLoaderCircular v-if="sendet" size="sm" />
+      <SfIconAdd v-else />
+    </button>
+    <!-- Zettel N 03.12.2026: zugeklappt steht die Menge im Warenkorb (alle Längen dieses Artikels) neben dem „+“ -->
+    <span v-if="!offen && imKorbArtikel && !istHaendler" class="laccico-karten-korbmenge" :aria-label="text.imKorb" data-testid="laccico-karte-korbmenge">
+      {{ imKorbArtikel }}
+    </span>
+    <div v-if="offen && istFirma" class="laccico-kartenkauf-wahl">
+      <!-- Menge per Auswahl, ohne Tastatur (N 22.11.2026); 25/50/100 = Händlerstaffeln -->
+      <select v-model.number="menge" class="laccico-kartenkauf-menge" :aria-label="text.menge" data-testid="laccico-karte-menge" @change="auswahlFertig">
+        <option v-for="m in MENGEN" :key="m" :value="m">{{ m }}</option>
+      </select>
+      <UiButton
+        size="sm"
+        class="laccico-kartenkauf-knopf"
+        :disabled="!auswahl || sendet"
+        :aria-label="knopfText"
+        :title="knopfText"
+        data-testid="laccico-karte-warenkorb"
+        @click="inWarenkorb"
+      >
         <SfLoaderCircular v-if="sendet" size="sm" />
-        <span v-else>{{ istHaendler ? haendlerText.aufListe : text.kaufen }}</span>
+        <SfIconShoppingCart v-else size="sm" />
       </UiButton>
+      <button type="button" class="laccico-kartenkauf-zu" :aria-label="text.schliessen" data-testid="laccico-karte-zu" @click="emit('schliessen')">
+        <SfIconClose size="sm" />
+      </button>
     </div>
     <!-- Zettel N 27.11.2026: Hinweis liegt über dem Kachelbild (Zeile springt nicht), mit × wegklickbar, sonst bis Länge oder Menge geändert wird -->
     <div v-if="vorrat !== null" class="laccico-kartenkauf-vorrat" role="status" data-testid="laccico-karte-vorrat">
@@ -40,7 +111,8 @@
 </template>
 
 <script setup lang="ts">
-import { SfLoaderCircular } from '@storefront-ui/vue';
+import { SfIconAdd, SfIconClose, SfIconRemove, SfIconShoppingCart, SfLoaderCircular } from '@storefront-ui/vue';
+import { cartGetters } from '@plentymarkets/shop-api';
 import type { Product } from '@plentymarkets/shop-api';
 import { laccicoLaengenAus } from '../utils/laccicoLaenge';
 import { productGetters } from '@plentymarkets/shop-api';
@@ -58,25 +130,26 @@ import type { LaccicoLaengenOption } from '../utils/laccicoLaenge';
 import type { LaccicoKartenWahl, LaccicoListenStaffel, LaccicoShopStaffel } from '../utils/types';
 
 /** Länge, Menge und Warenkorb direkt auf der Kategoriekachel (N 19.11.2026). */
-const props = defineProps<{ itemId: number | string; weiter: string }>();
+const props = defineProps<{ itemId: number | string; weiter: string; offen: boolean }>();
 /** Händler: gewählte Menge und Preis je Paar der gewählten Länge an die Kachel melden (N 23.11.2026) */
-const emit = defineEmits<{ wahl: [LaccicoKartenWahl] }>();
-const { addToCart } = useCart();
+const emit = defineEmits<{ wahl: [LaccicoKartenWahl]; oeffnen: []; schliessen: [] }>();
+const { data: warenkorb, addToCart, setCartItemQuantity, deleteCartItem } = useCart();
 const { send } = useNotification();
 const { locale } = useI18n();
 const localePath = useLocalePath();
 const { gewaehlt } = useLaccicoLaenge();
-const { istHaendler } = useLaccicoHaendler();
+const { istHaendler, istFirma } = useLaccicoHaendler();
 const { hinzufuegen: aufHaendlerListe } = useLaccicoHaendlerListe();
 const haendlerText = useLaccicoHaendlerTexte();
 
 const TEXTE = {
-  de: { laenge: 'Länge', waehlen: 'Länge', ausverkauft: 'nicht lieferbar', menge: 'Menge', kaufen: 'In den Warenkorb', optionen: 'Optionen anzeigen', danke: 'In den Warenkorb gelegt' },
-  en: { laenge: 'Length', waehlen: 'Length', ausverkauft: 'unavailable', menge: 'Quantity', kaufen: 'Add to cart', optionen: 'Show options', danke: 'Added to cart' },
-  fr: { laenge: 'Longueur', waehlen: 'Longueur', ausverkauft: 'indisponible', menge: 'Quantité', kaufen: 'Ajouter au panier', optionen: 'Voir les options', danke: 'Ajouté au panier' },
+  de: { laenge: 'Länge', waehlen: 'Länge', ausverkauft: 'nicht lieferbar', menge: 'Menge', kaufen: 'In den Warenkorb', optionen: 'Optionen anzeigen', danke: 'In den Warenkorb gelegt', schliessen: 'Schließen', mehr: '1 Paar mehr in den Warenkorb', weniger: '1 Paar weniger', imKorb: 'Paar im Warenkorb', erstLaenge: 'Bitte zuerst die Länge wählen' },
+  en: { laenge: 'Length', waehlen: 'Length', ausverkauft: 'unavailable', menge: 'Quantity', kaufen: 'Add to cart', optionen: 'Show options', danke: 'Added to cart', schliessen: 'Close', mehr: 'Add 1 pair to cart', weniger: '1 pair less', imKorb: 'pairs in cart', erstLaenge: 'Please choose the length first' },
+  fr: { laenge: 'Longueur', waehlen: 'Longueur', ausverkauft: 'indisponible', menge: 'Quantité', kaufen: 'Ajouter au panier', optionen: 'Voir les options', danke: 'Ajouté au panier', schliessen: 'Fermer', mehr: 'Ajouter 1 paire au panier', weniger: '1 paire en moins', imKorb: 'paires dans le panier', erstLaenge: 'Veuillez d’abord choisir la longueur' },
 } as const;
 const vorratText = computed(() => laccicoVorratTexte(locale.value));
 const text = computed(() => TEXTE[(locale.value as keyof typeof TEXTE) in TEXTE ? (locale.value as keyof typeof TEXTE) : 'de']);
+const knopfText = computed(() => (istHaendler.value ? haendlerText.value.aufListe : text.value.kaufen));
 
 /** Wählbare Mengen auf der Kachel (N 22.11.2026: Auswahl statt Tastatureingabe; Zettel N 27.11.2026: jede Menge 1–100) */
 const MENGEN = Array.from({ length: 100 }, (_, i) => i + 1);
@@ -111,10 +184,24 @@ const laden = async () => {
 };
 
 /** Globale Länge: alle Kacheln laden ihre Längen und stellen die Länge ein (einzeln danach änderbar). */
+/** Beim Aufklappen gleich die Längen laden, damit die Auswahl ohne Warten bereitsteht */
+watch(
+  () => props.offen,
+  (auf) => {
+    if (auf) {
+      laden();
+    }
+  },
+);
+
 watch(
   gewaehlt,
   async (laenge) => {
-    if (!laenge) return;
+    // Zettel N 03.12.2026: Länge in der Seitenleiste stellt nur vor, klappt nicht mehr alle Kacheln auf; „Zurücksetzen“ leert die Wahl
+    if (!laenge) {
+      auswahl.value = '';
+      return;
+    }
     await laden();
     const treffer = optionen.value.find((o) => o.laenge === laenge && (o.verkaeuflich || istHaendler.value));
     auswahl.value = treffer ? String(treffer.variationId) : '';
@@ -197,6 +284,133 @@ const vorratInWarenkorb = async () => {
   } finally {
     sendet.value = false;
   }
+};
+
+/** Endkunden: Position der gewählten Länge im Warenkorb und ihre Menge (Stepper wie bei Knuspr, N 03.12.2026) */
+const position = computed(() =>
+  auswahl.value ? cartGetters.getItems(warenkorb.value)?.find((p) => String(p.variationId) === auswahl.value) : undefined,
+);
+/** Menge dieses Artikels im Warenkorb über alle Längen (Anzeige neben dem „+“ im zugeklappten Zustand) */
+const imKorbArtikel = computed(() =>
+  (cartGetters.getItems(warenkorb.value) ?? [])
+    .filter((p) => String(p.itemId) === String(props.itemId))
+    .reduce((summe, p) => summe + cartGetters.getItemQty(p), 0),
+);
+const imKorb = computed(() => (position.value ? cartGetters.getItemQty(position.value) : 0));
+/** Preis auf der Kachel folgt der Menge im Warenkorb (Mengenrabatt) */
+watch(imKorb, (n) => {
+  if (!istFirma.value) {
+    menge.value = Math.max(1, n);
+  }
+});
+
+/** Menge der gewählten Länge im Warenkorb setzen (0 = Position löschen). */
+const korbMengeSetzen = async (neu: number) => {
+  const p = position.value;
+  if (!p) {
+    return;
+  }
+  if (neu < 1) {
+    await deleteCartItem(p);
+  } else {
+    await setCartItemQuantity({ quantity: neu, cartItemId: p.id, productId: p.variationId });
+  }
+};
+
+/**
+ * „+“: liegt die Länge noch nicht im Warenkorb, kommt die gewählte Menge hinein (zu wenig Bestand: Vorrat-Hinweis),
+ * sonst 1 Paar mehr; „−“ nimmt 1 Paar heraus (bei 1 wird die Position gelöscht).
+ */
+const schritt = async (richtung: 1 | -1) => {
+  if (!auswahl.value) {
+    return;
+  }
+  sendet.value = true;
+  try {
+    if (!position.value) {
+      if (richtung > 0) {
+        const anzahl = Math.max(1, Number(menge.value) || 1);
+        if (await addToCart({ productId: Number(auswahl.value), quantity: anzahl })) {
+          send({ message: text.value.danke, type: 'positive' });
+        } else if (anzahl > 1) {
+          vorrat.value = await laccicoVorratPruefen(auswahl.value, anzahl);
+        }
+      }
+      return;
+    }
+    await korbMengeSetzen(imKorb.value + richtung);
+  } finally {
+    sendet.value = false;
+  }
+};
+
+/**
+ * Aufklappen beim Darüberfahren mit der Maus, Zuklappen beim Verlassen (Zettel N 03.12.2026). Nur auf Geräten mit Maus;
+ * am Handy klappt der Klick auf „+“ auf. Solange eine Auswahlliste den Fokus hat, bleibt das Feld offen
+ * (die aufgeklappte Liste liegt außerhalb des Bereichs); nach der Wahl wird sie verlassen.
+ */
+const mitMaus = () => import.meta.client && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+const plusHover = () => {
+  if (mitMaus() && !props.offen) {
+    emit('oeffnen');
+  }
+};
+const listeAktiv = () => document.activeElement instanceof HTMLSelectElement && wurzelEnthaelt(document.activeElement);
+const wurzel = useTemplateRef<HTMLElement>('wurzel');
+const wurzelEnthaelt = (el: Element) => Boolean(wurzel.value?.contains(el));
+const zeigerRaus = () => {
+  if (mitMaus() && props.offen && !listeAktiv()) {
+    emit('schliessen');
+  }
+};
+/**
+ * Nach einer Wahl in einer Auswahlliste den Fokus lösen. Nicht sofort zuklappen: die aufgeklappte Liste ragt oft über die Kachel,
+ * der Zeiger steht nach der Wahl also draußen; zugeklappt wird beim nächsten Verlassen des Bereichs.
+ */
+const auswahlFertig = (e: Event) => {
+  (e.target as HTMLSelectElement).blur();
+};
+
+/** Mengenauswahl in der Leiste: vor dem Kauf = Menge für „+“, danach = Menge im Warenkorb. */
+const mengeGewaehlt = async (e: Event) => {
+  const neu = Number((e.target as HTMLSelectElement).value) || 1;
+  auswahlFertig(e);
+  if (!position.value) {
+    menge.value = neu;
+    return;
+  }
+  sendet.value = true;
+  try {
+    await korbMengeSetzen(neu);
+  } finally {
+    sendet.value = false;
+  }
+};
+
+/** Längenauswahl der Kachel; wird hervorgehoben, wenn „+“ ohne Länge geklickt wird */
+const laengeFeld = ref<HTMLSelectElement | null>(null);
+const laengeFehlt = ref(false);
+watch(auswahl, () => {
+  laengeFehlt.value = false;
+});
+
+/** Das „+“ am Kachelbild: aufklappen, sonst (Endkunden) 1 Paar dazu, ohne Länge erst die Länge verlangen. */
+const plusKlick = async () => {
+  if (!props.offen) {
+    emit('oeffnen');
+    return;
+  }
+  if (!auswahl.value) {
+    laengeFehlt.value = true;
+    laengeFeld.value?.focus();
+    try {
+      laengeFeld.value?.showPicker?.();
+    } catch {
+      // Browser ohne showPicker für Auswahllisten: Fokus und Markierung genügen
+    }
+    return;
+  }
+  await schritt(1);
 };
 
 const inWarenkorb = async () => {

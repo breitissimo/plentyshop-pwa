@@ -97,6 +97,18 @@
         </UiLink>
       </div>
 
+      <!-- LACCICO: Länge, Menge und Warenkorb direkt auf der Kachel (N 19.11.2026), auch auf der Wunschliste (N 23.11.);
+           seit Zettel N 03.12.2026 als Feld über dem unteren Bildrand, damit die Reihe beim Aufklappen nicht springt -->
+      <LaccicoKartenKauf
+        v-if="laccicoKachelKauf"
+        :item-id="productGetters.getItemId(product)"
+        :weiter="productPath"
+        :offen="kaufOffen"
+        @wahl="kartenWahl = $event"
+        @oeffnen="kaufOeffnen"
+        @schliessen="kaufSchliessen"
+      />
+
       <template v-if="configuration?.showWishlistButton">
         <slot name="wishlistButton">
           <WishlistButton
@@ -161,16 +173,20 @@
             <div v-if="unitContent === 1 && unitName" class="typography-text-sm laccico-einheit">
               {{ unitContent }} {{ unitName }}
             </div>
-            <span class="block font-bold typography-text-sm" data-testid="product-card-vertical-price">
-              <!-- LACCICO: Preis für 1 Paar wie Ceres (laccicoKartenPreis), kein „ab“ -->
-              <span>{{ format(laccicoPreis.preis) }}</span>
-              <span>{{ t('common.labels.asterisk') }}</span>
-            </span>
-            <span
-              v-if="laccicoPreis.durchgestrichen"
-              class="typography-text-sm text-neutral-500 line-through"
-            >
-              {{ format(laccicoPreis.durchgestrichen) }}
+            <!-- LACCICO (Zettel N 03.12.2026): Herz zwischen Einheit und Preis, nicht auf der Wunschliste selbst -->
+            <LaccicoKartenHerz v-if="!isFromWishlist" :product="product" />
+            <span class="flex items-baseline gap-x-3">
+              <span class="block font-bold typography-text-sm" data-testid="product-card-vertical-price">
+                <!-- LACCICO: Preis für 1 Paar wie Ceres (laccicoKartenPreis), kein „ab“ -->
+                <span>{{ format(laccicoPreis.preis) }}</span>
+                <span>{{ t('common.labels.asterisk') }}</span>
+              </span>
+              <span
+                v-if="laccicoPreis.durchgestrichen"
+                class="typography-text-sm text-neutral-500 line-through"
+              >
+                {{ format(laccicoPreis.durchgestrichen) }}
+              </span>
             </span>
           </div>
         </template>
@@ -190,13 +206,8 @@
             <SfLoaderCircular v-if="loading" class="flex justify-center items-center" size="sm" />
             <span v-else>{{ t('common.actions.add') }}</span>
           </UiButton>
-          <!-- LACCICO: Länge, Menge und Warenkorb direkt auf der Kachel (N 19.11.2026), auch auf der Wunschliste (N 23.11.) -->
-          <LaccicoKartenKauf
-            v-else-if="productGetters.getItemId(product)"
-            :item-id="productGetters.getItemId(product)"
-            :weiter="productPath"
-            @wahl="kartenWahl = $event"
-          />
+          <!-- LACCICO: Länge, Menge und Warenkorb stehen über dem Kachelbild (LaccicoKartenKauf oben, Zettel N 03.12.2026) -->
+          <span v-else-if="laccicoKachelKauf" class="hidden" />
           <UiButton
             v-else
             data-testid="show-options"
@@ -223,6 +234,7 @@ import type { ItemGridContent } from '~/components/blocks/ItemGrid/types';
 import type { BasketItemOrderParamsProperty, Product, DoAddItemParams } from '@plentymarkets/shop-api';
 import LaccicoKartenKauf from '~~/modules/laccico/runtime/components/LaccicoKartenKauf.vue';
 import LaccicoPlaketten from '~~/modules/laccico/runtime/components/LaccicoPlaketten.vue';
+import LaccicoKartenHerz from '~~/modules/laccico/runtime/components/LaccicoKartenHerz.vue';
 import type { LaccicoKartenWahl, LaccicoShopStaffel } from '~~/modules/laccico/runtime/utils/types';
 import { laccicoEndkundenPreis, laccicoProzent } from '~~/modules/laccico/runtime/utils/laccicoKarte';
 
@@ -305,6 +317,21 @@ const laccicoPreis = computed(() => {
   const staffelPreis = laccicoListenPreis({ staffel, menge: kartenWahl.value.menge });
   return staffelPreis ? { preis: staffelPreis, durchgestrichen: 0, prozent: 0 } : { ...basis, prozent: 0 };
 });
+
+/** LACCICO (Zettel N 03.12.2026): Kauf-Zeile der Kachel ist zu, bis „+“ geklickt oder links eine Länge gewählt wird */
+const laccicoKachelKauf = computed(
+  () =>
+    Boolean(configuration.value?.fields?.addToCart) &&
+    !canAddFromCategory.value &&
+    Boolean(productGetters.getItemId(product.value)),
+);
+const kaufOffen = ref(false);
+const kaufSchliessen = () => {
+  kaufOffen.value = false;
+};
+const kaufOeffnen = () => {
+  kaufOffen.value = true;
+};
 
 const cover = computed(() => productGetters.getCoverImage(product.value));
 const secondCover = computed(() => productGetters.getSecondCoverImage(product.value));

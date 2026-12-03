@@ -60,3 +60,12 @@ export type LaccicoGrecaptcha = {
   ready: (fertig: () => void) => void;
   execute: (schluessel: string, optionen: { action: string }) => Promise<string>;
 };
+
+/** Sortierung der Wunschliste (Zettel N 03.12.2026) */
+export type LaccicoWunschSortierung = 'serie' | 'farbe' | 'preisAuf' | 'preisAb';
+
+/** Wahl im Filter der Wunschliste: leere Liste = alle */
+export type LaccicoWunschWahl = { sortierung: LaccicoWunschSortierung; serien: string[]; farben: string[] };
+
+/** Was die Wunschliste je Artikel zum Filtern braucht */
+export type LaccicoWunschMerkmale = { serie: string; farbe: string; preis: number };

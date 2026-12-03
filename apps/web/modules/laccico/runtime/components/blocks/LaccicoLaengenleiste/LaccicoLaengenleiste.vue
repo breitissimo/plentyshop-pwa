@@ -1,11 +1,18 @@
 <template>
   <div class="laccico-laengenleiste" data-testid="laccico-laengenleiste">
-    <span class="laccico-laengenleiste-titel laccico-hinweis" tabindex="0" :data-hinweis="text.hinweis" :aria-label="text.hinweis">
-      {{ text.titel }} <span class="laccico-hinweis-i" aria-hidden="true">i</span>
-    </span>
-    <button type="button" :class="{ aktiv: !gewaehlt }" :title="text.hinweis" @click="gewaehlt = ''">{{ text.alle }}</button>
-    <button v-for="l in laengen" :key="l" type="button" :class="{ aktiv: gewaehlt === l }" :title="text.hinweis" @click="gewaehlt = l">
+    <!-- N 03.12.2026: Hinweis als Text statt Info-Tooltip, ohne Überschrift; „Alle Längen“ ist jetzt „Zurücksetzen“ (hinten, nur aktiv mit Wahl) -->
+    <p class="laccico-laengenleiste-text">{{ text.hinweis }}</p>
+    <button v-for="l in laengen" :key="l" type="button" :class="{ aktiv: gewaehlt === l }" @click="gewaehlt = l">
       {{ l }}
+    </button>
+    <button
+      type="button"
+      class="laccico-laengenleiste-zurueck"
+      :disabled="!gewaehlt"
+      data-testid="laccico-laengenleiste-zurueck"
+      @click="gewaehlt = ''"
+    >
+      {{ text.zuruecksetzen }}
     </button>
   </div>
 </template>
@@ -35,9 +42,9 @@ watch(laengen, (liste) => {
   }
 }, { immediate: true });
 const TEXTE = {
-  de: { titel: 'Länge:', alle: 'Alle Längen', hinweis: 'Wählen Sie hier eine Länge für alle Artikel dieser Seite:\nSie ist dann bei jedem Artikel schon eingestellt,\nund Sie müssen nur noch in den Warenkorb legen.' },
-  en: { titel: 'Length:', alle: 'All lengths', hinweis: 'Pick a length here for all articles on this page:\nit is then preselected on every article,\nand you only need to add it to the cart.' },
-  fr: { titel: 'Longueur :', alle: 'Toutes les longueurs', hinweis: 'Choisissez ici une longueur pour tous les articles de cette page :\nelle est alors présélectionnée sur chaque article,\nil ne reste qu’à l’ajouter au panier.' },
+  de: { titel: 'Länge:', zuruecksetzen: 'Zurücksetzen', hinweis: 'Wählen Sie hier eine Länge für alle Artikel dieser Seite. Sie ist dann bei jedem Artikel schon eingestellt, und Sie müssen nur noch in den Warenkorb legen.' },
+  en: { titel: 'Length:', zuruecksetzen: 'Reset', hinweis: 'Pick a length here for all articles on this page. It is then preselected on every article, and you only need to add it to the cart.' },
+  fr: { titel: 'Longueur :', zuruecksetzen: 'Réinitialiser', hinweis: 'Choisissez ici une longueur pour tous les articles de cette page. Elle est alors présélectionnée sur chaque article, il ne reste qu’à l’ajouter au panier.' },
 } as const;
 const text = computed(() => TEXTE[(locale.value as keyof typeof TEXTE) in TEXTE ? (locale.value as keyof typeof TEXTE) : 'de']);
 </script>

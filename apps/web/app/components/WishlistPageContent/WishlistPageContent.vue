@@ -13,11 +13,13 @@
       data-testid="wishlist-page-content"
     >
       <SfLoaderCircular v-if="loading" class="absolute left-0 right-0 top-1/3 mx-auto z-max" size="2xl" />
+      <!-- LACCICO (Zettel N 03.12.2026): sortieren und filtern, ab zwei gemerkten Artikeln -->
+      <LaccicoWunschlisteFilter v-if="products.length > 1" v-model="wunschWahl" :products="products" :gezeigt="gezeigteArtikel.length" />
       <section
         class="grid grid-cols-1 @2xs:grid-cols-2 gap-4 @md:gap-6 @md:grid-cols-2 @lg:grid-cols-3 @3xl:grid-cols-4 mb-10 @md:mb-5"
         data-testid="wishlist-grid"
       >
-        <NuxtLazyHydrate v-for="(product, index) in products" :key="productGetters.getId(product)" when-visible>
+        <NuxtLazyHydrate v-for="(product, index) in gezeigteArtikel" :key="productGetters.getId(product)" when-visible>
           <UiProductCard :product="product" is-from-wishlist :index="index">
             <template #wishlistButton>
               <WishlistButton discard square class="absolute top-0 right-0 mr-2 mb-2 bg-white" :product="product" />
@@ -56,6 +58,9 @@
 <script setup lang="ts">
 import LaccicoVersandkostenLink from '~~/modules/laccico/runtime/components/LaccicoVersandkostenLink.vue';
 import LaccicoEmpfehlungen from '~~/modules/laccico/runtime/components/LaccicoEmpfehlungen.vue';
+import LaccicoWunschlisteFilter from '~~/modules/laccico/runtime/components/LaccicoWunschlisteFilter.vue';
+import { laccicoWunschOrdnen } from '~~/modules/laccico/runtime/utils/laccicoWunschliste';
+import type { LaccicoWunschWahl } from '~~/modules/laccico/runtime/utils/types';
 import { productGetters } from '@plentymarkets/shop-api';
 import { SfLoaderCircular } from '@storefront-ui/vue';
 import type { WishlistPageContentProps } from '~/components/WishlistPageContent/types';
@@ -65,4 +70,7 @@ const { withHeader = true } = defineProps<WishlistPageContentProps>();
 const { fetchWishlist, data: products, loading } = useWishlist();
 
 fetchWishlist();
+
+const wunschWahl = ref<LaccicoWunschWahl>({ sortierung: 'serie', serien: [], farben: [] });
+const gezeigteArtikel = computed(() => laccicoWunschOrdnen(products.value, wunschWahl.value));
 </script>
