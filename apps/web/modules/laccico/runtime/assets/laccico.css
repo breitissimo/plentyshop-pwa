@@ -901,8 +901,9 @@ div:has(> [data-testid='laccico-megamenue-bestseller']) { max-height: calc(100vh
 /* Zettel N 03.12.2026: Längenleiste in der Seitenleiste (unter dem Kategoriebaum, über den FAQ),
    die graue Sortierleiste steht jetzt unter dem Kategorietext. */
 [data-testid='multi-grid-structure'] > div:has(.laccico-kategoriebaum) .laccico-laengenleiste {
-  justify-content: flex-start; margin: 0 0 1rem; padding: 0.9rem 0 1rem; border-bottom: 1px solid #e5e7eb; row-gap: 0.4rem;
+  justify-content: flex-start; margin: -1.75rem 0 1rem; padding: 0.8rem 0 1rem; border-bottom: 1px solid #e5e7eb; row-gap: 0.4rem;
 }
+/* N 03.12.2026: Abstand Linie über dem Text = Abstand Knöpfe bis Linie darunter (je ~16 px sichtbar); -1,75 rem hebt den Rasterabstand zum Kategoriebaum auf */
 /* Hinweis steht in der Seitenleiste als Text statt im Info-Tooltip (N 03.12.2026) */
 .laccico-laengenleiste-text { flex: 1 1 100%; margin: 0 0 0.5rem; font-size: 0.8rem; line-height: 1.4; color: #4c595d; } /* oben 0,9 rem Polster, unten 0,5 rem + 0,4 rem Zeilenabstand = gleich */
 [data-testid='multi-grid-structure'] > div:has(.laccico-kategoriebaum) .laccico-laengenleiste-titel { flex: 1 1 100%; margin: 0 0 0.15rem; }

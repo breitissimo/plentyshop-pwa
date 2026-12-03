@@ -23,6 +23,18 @@
           <SfIconClose />
         </UiButton>
       </div>
+      <!-- Brotkrumen (N 03.12.2026): aus dem Fenster direkt in die Kategorie des Artikels wechseln.
+           Eigene schlichte Liste statt UiBreadcrumbs, weil diese ein zweites BreadcrumbList-JSON-LD in die Seite schreibt -->
+      <nav class="laccico-artikelfenster-krumen" data-testid="laccico-artikelfenster-krumen" aria-label="Breadcrumb">
+        <template v-for="(krume, i) in krumen" :key="krume.link">
+          <span v-if="i > 0" class="laccico-artikelfenster-trenner" aria-hidden="true">/</span>
+          <NuxtLink
+            :to="localePath(krume.link)"
+            class="laccico-artikelfenster-krume"
+            @click="krumeKlick($event, krume.link)"
+          >{{ krume.name }}</NuxtLink>
+        </template>
+      </nav>
 
       <div v-if="!geladen" class="flex items-center justify-center py-24">
         <SfLoaderCircular size="xl" />
@@ -48,6 +60,7 @@
  * Steuerung und Adresszeile: utils/laccicoArtikelFenster.ts.
  */
 import type { Block, Product } from '@plentymarkets/shop-api';
+import type { Breadcrumb } from '~/components/ui/Breadcrumbs/types';
 import { productGetters } from '@plentymarkets/shop-api';
 import { SfIconClose, SfLoaderCircular } from '@storefront-ui/vue';
 import { useLaccicoArtikelFenster } from '../utils/laccicoArtikelFenster';
@@ -63,6 +76,8 @@ const route = useRoute();
 const geladen = ref(false);
 const bloecke = shallowRef<Block[]>([]);
 const titel = ref('');
+const krumen = ref<Breadcrumb[]>([]);
+const localePath = useLocalizedPath();
 const inhaltRef = ref<HTMLElement | null>(null);
 let ladeNummer = 0;
 
@@ -75,7 +90,7 @@ const artikelLaden = async (neuOeffnen: boolean) => {
   if (neuOeffnen) {
     geladen.value = false;
   }
-  const { fetchProduct, productForEditor } = useProduct(itemId);
+  const { fetchProduct, productForEditor, setBreadcrumbs, breadcrumbs } = useProduct(itemId);
   try {
     await fetchProduct({ id: itemId, ...(variationId ? { variationId } : {}) });
   } catch {
@@ -92,6 +107,9 @@ const artikelLaden = async (neuOeffnen: boolean) => {
     return;
   }
   setCurrentProduct(produkt);
+  setBreadcrumbs();
+  // ohne den letzten Eintrag (= Artikel selbst, steht als Überschrift im Fenster)
+  krumen.value = (breadcrumbs.value ?? []).slice(0, -1);
   titel.value = productGetters.getName(produkt);
   if (neuOeffnen) {
     addLastSeen(produkt);
@@ -116,6 +134,22 @@ watch(
     }
   },
 );
+
+// Krume = Kategorie, in der man schon steht → nur Fenster zu; sonst Fenster zu und Kategorie laden
+// (replace: der Verlaufseintrag des Fensters wird zur neuen Kategorie, Zurück führt zur alten)
+const krumeKlick = async (e: MouseEvent, link: string) => {
+  if (e.button > 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) {
+    return;
+  }
+  e.preventDefault();
+  const ziel = localePath(link);
+  if (ziel === route.path) {
+    fenster.schliessen();
+    return;
+  }
+  fenster.zuruecksetzen();
+  await navigateTo(ziel, { replace: true });
+};
 
 const schliessenWunsch = (wert: boolean) => {
   if (!wert) {
@@ -175,12 +209,30 @@ html.laccico-fenster-offen {
   position: sticky;
   top: 0;
   height: 3.5rem;
-  margin-bottom: -0.5rem;
+  margin-bottom: -3.5rem;
   z-index: 3;
   display: flex;
   justify-content: flex-end;
   align-items: flex-start;
   pointer-events: none;
+}
+.laccico-artikelfenster-krumen {
+  min-height: 3.5rem;
+  padding: 1.1rem 3.75rem 0.75rem 1rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: #4c595d;
+}
+.laccico-artikelfenster-trenner {
+  margin: 0 0.4rem;
+  color: #a9b0b3;
+}
+.laccico-artikelfenster-krume {
+  color: #4c595d;
+  text-decoration: none;
+}
+.laccico-artikelfenster-krume:hover {
+  text-decoration: underline;
 }
 .laccico-artikelfenster-zu {
   margin: 0.5rem 0.25rem 0 0;
