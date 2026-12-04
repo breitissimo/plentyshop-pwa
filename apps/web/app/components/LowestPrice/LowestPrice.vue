@@ -5,36 +5,16 @@
 </template>
 
 <script setup lang="ts">
-import { productGetters, productPriceGetters } from '@plentymarkets/shop-api';
 import type { LowestPriceProps } from '~/components/LowestPrice/types';
+import { laccicoKartenPreis } from '~~/modules/laccico/runtime/utils/laccicoKarte';
 
 const props = defineProps<LowestPriceProps>();
 const { format } = usePriceFormatter();
 
-const price = computed(() => productPriceGetters.getPrice(props.product));
-const rrp = computed(() => productPriceGetters.getCrossedPrice(props.product));
-const special = computed(() => productPriceGetters.getSpecialOffer(props.product));
-
-const hasRrpPrice = computed(() => rrp.value !== null && price.value !== null && rrp.value > price.value);
-const hasBeforePrice = computed(() => special.value !== null && price.value !== null && price.value > special.value);
-const hasCrossPrice = computed(() => hasRrpPrice.value || hasBeforePrice.value);
-
 /**
- * LACCICO (22.11.2026): Plenty rechnet den heutigen, gesenkten Preis in den 30-Tage-Tiefstpreis ein.
- * Nach einer Senkung liefert Plenty deshalb den Aktionspreis selbst. § 11 PAngV verlangt den
- * niedrigsten Preis vor der Senkung. Ist der Plenty-Wert nicht niedriger als der aktuelle Preis,
- * wird der durchgestrichene Preis angezeigt (bei LACCICO ist der UVP = bisheriger Standardpreis).
+ * LACCICO (N 04.12.2026): Der Hinweis „Niedrigster Preis der letzten 30 Tage“ steht nur dort, wo ein Streichpreis
+ * gezeigt wird, und nennt genau diesen Preis (§ 11 PAngV). Ob die Bedingung erfüllt ist, entscheidet `laccicoKartenPreis`.
  */
-const lowestPrice = computed(() => {
-  const plentyLowest = Number(productGetters.getLowestPrice(props.product));
-  const current = hasBeforePrice.value ? special.value : price.value;
-  const crossed = hasBeforePrice.value ? price.value : rrp.value;
-
-  if (current !== null && crossed !== null && plentyLowest >= current) {
-    return crossed;
-  }
-  return plentyLowest;
-});
-
-const showLowestPrice = computed(() => lowestPrice.value && hasCrossPrice.value);
+const lowestPrice = computed(() => laccicoKartenPreis(props.product).durchgestrichen);
+const showLowestPrice = computed(() => lowestPrice.value > 0);
 </script>

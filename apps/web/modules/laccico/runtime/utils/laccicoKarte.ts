@@ -3,23 +3,19 @@ import { productGetters } from '@plentymarkets/shop-api';
 import type { LaccicoKartenPreis, LaccicoWarenwertStufe } from './types';
 
 /**
- * Preis auf der Artikelkarte wie in Ceres (N 19.11.2026): Preis für 1 Paar (Standardpreis), kein „ab“ mit dem
- * günstigsten Mengenpreis und kein durchgestrichener Normalpreis – das sähe nach Rabatt aus. Durchgestrichen nur
- * bei einem echten Sonderangebot oder, wie in Ceres, beim UVP, wenn er über dem Preis liegt (N 22.11.2026, Black Week:
- * UVP = bisheriger Standardpreis, also nur bei gesenkten Preisen sichtbar).
+ * Preis auf der Artikelkarte (N 19.11.2026): Preis für 1 Paar, kein „ab“ mit dem günstigsten Mengenpreis.
+ * Streichpreis und „−x %“ nur, wenn § 11 PAngV erfüllt ist (N 04.12.2026: „Der Streichpreis wird ersatzlos gestrichen
+ * und nur angewendet, wenn er die Bedingungen erfüllt“): bei einem echten Sonderangebot (Preis 45) und nur gegen den
+ * niedrigsten Preis der letzten 30 Tage, den Plenty liefert. Liegt dieser nicht über dem Angebotspreis (Plenty rechnet
+ * den laufenden Preis mit ein, Befund 22.11.), ist die Bedingung nicht belegt: kein Streichpreis. Kein UVP-Vergleich.
  */
 export const laccicoKartenPreis = (product: Product): LaccicoKartenPreis => {
   const normal = productGetters.getPrice(product) ?? 0;
   const angebot = productGetters.getSpecialOffer(product);
   const istAngebot = Boolean(angebot && angebot < normal);
-  const uvp = productGetters.getCrossedPrice(product) ?? 0;
-  let durchgestrichen = 0;
-  if (istAngebot) {
-    durchgestrichen = normal;
-  } else if (uvp > normal) {
-    durchgestrichen = uvp;
-  }
   const preis = istAngebot ? (angebot as number) : normal;
+  const tiefst30 = Number(productGetters.getLowestPrice(product)) || 0;
+  const durchgestrichen = istAngebot && tiefst30 > preis + 0.005 ? Math.min(normal, tiefst30) : 0;
   return { preis, durchgestrichen, prozent: laccicoProzent(preis, durchgestrichen) };
 };
 
@@ -44,8 +40,7 @@ const LACCICO_MWST = 1.19;
 
 /**
  * Endkunden-Preis auf der Kachel für die gewählte Menge (Zettel N 24.11.2026): Die Rabattstaffel gilt im Warenkorb
- * auf den Warenwert; die Kachel zeigt schon vorher, was ein Paar bei dieser Menge kostet, mit Streichpreis und Prozent.
- * Durchgestrichen ist der höhere Ausgangspreis (UVP/Normalpreis bei Aktionen, sonst der Preis für 1 Paar).
+ * auf den Warenwert; die Kachel zeigt schon vorher, was ein Paar bei dieser Menge kostet (ohne Streichpreis, N 04.12.).
  */
 export const laccicoEndkundenPreis = (basis: LaccicoKartenPreis, menge: number): LaccicoKartenPreis => {
   const warenwertNetto = (basis.preis * Math.max(1, menge)) / LACCICO_MWST;
@@ -54,8 +49,9 @@ export const laccicoEndkundenPreis = (basis: LaccicoKartenPreis, menge: number):
     return basis;
   }
   const preis = Math.round(basis.preis * (1 - stufe.prozent / 100) * 100) / 100;
-  const durchgestrichen = Math.max(basis.durchgestrichen, basis.preis);
-  return { preis, durchgestrichen, prozent: laccicoProzent(preis, durchgestrichen) };
+  // Mengenrabatt senkt den Preis je Paar, der angezeigt wird; er ist keine Preisermäßigung der Ware und bekommt keinen
+  // Streichpreis (N 04.12.2026). Ein belegter Angebots-Streichpreis bleibt mit seiner Prozentangabe stehen.
+  return { preis, durchgestrichen: basis.durchgestrichen, prozent: basis.prozent };
 };
 
 /** Sterne nur zeigen, wenn es Bewertungen gibt (Ceres zeigt bei 0 Bewertungen keine Sterne). */

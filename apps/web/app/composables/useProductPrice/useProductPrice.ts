@@ -1,3 +1,4 @@
+import { laccicoKartenPreis } from '~~/modules/laccico/runtime/utils/laccicoKarte';
 import type { Product } from '@plentymarkets/shop-api';
 import { productGetters } from '@plentymarkets/shop-api';
 
@@ -25,9 +26,9 @@ export const useProductPrice = (product: Product) => {
     return specialOffer && specialOffer < priceValue ? specialOffer : priceValue;
   });
 
-  const crossedPrice = computed(() =>
-    specialOffer ? productGetters.getPrice(product) : productGetters.getCrossedPrice(product),
-  );
+  // LACCICO (N 04.12.2026): Streichpreis nur nach § 11 PAngV (Sonderangebot gegen 30-Tage-Tiefstpreis), kein UVP;
+  // gilt damit auch für den ListPrice in den strukturierten Daten für Google.
+  const crossedPrice = computed(() => laccicoKartenPreis(product).durchgestrichen || null);
 
   return {
     price,

@@ -40,6 +40,7 @@ const props = defineProps<SearchSuggestionProductProps>();
 const { format } = usePriceFormatter();
 const localePath = useLocalizedPath();
 
-const crossedPrice = computed(() => itemSearchAutocompleteGetters.getCrossedPrice(props.item));
+// LACCICO (N 04.12.2026): kein Streichpreis in den Suchvorschlägen (UVP ist kein zulässiger Vergleichspreis, § 11 PAngV)
+const crossedPrice = computed(() => null as number | null);
 const hasDifferentPrices = computed(() => itemSearchAutocompleteGetters.hasDifferentPrices(props.item));
 </script>

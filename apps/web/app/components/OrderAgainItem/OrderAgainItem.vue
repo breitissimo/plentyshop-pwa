@@ -22,7 +22,7 @@
       <Price
         v-if="orderGetters.isItemSalableAndActive(order, item) && orderGetters.hasAllOrderPropertiesAvailable(item)"
         :price="roundAmount(orderGetters.getOrderAgainInformationPrice(item))"
-        :crossed-price="itemPrice"
+        :crossed-price="null"
       />
       <div
         v-if="orderGetters.getItemShortDescription(order, item)"

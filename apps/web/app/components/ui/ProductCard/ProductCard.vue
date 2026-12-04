@@ -297,7 +297,7 @@ const canAddFromCategory = computed(
     productGetters.hasOrderPropertiesRequiredAndPreselected(product.value),
 );
 // LACCICO: Händler sehen den Preis je Paar für die auf der Kachel gewählte Menge und Länge (N 23.11.2026);
-// Endkunden sehen den Preis je Paar nach Mengenrabatt (Warenwert-Staffel) mit Streichpreis und Prozent (Zettel N 24.11.).
+// Endkunden sehen den Preis je Paar nach Mengenrabatt (Warenwert-Staffel, Zettel N 24.11.), Streichpreis nur nach § 11 PAngV (N 04.12.).
 const { istHaendler } = useLaccicoHaendler();
 const kartenWahl = ref<LaccicoKartenWahl>({ menge: 1, preis: null });
 const laccicoPreis = computed(() => {

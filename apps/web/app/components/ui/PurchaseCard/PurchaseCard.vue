@@ -43,7 +43,7 @@
             <template v-if="key === 'price' && configuration?.fields.price">
               <!-- LACCICO: am Handy umbrechen, Mengenrabatt unter dem Preis statt daneben (Zettel N 03.12.2026) -->
               <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-                <!-- LACCICO: Preis je Paar für die gewählte Menge, Händlerstaffel bzw. Mengenrabatt mit Streichpreis (Zettel N 25.11. (5)) -->
+                <!-- LACCICO: Preis je Paar für die gewählte Menge (Händlerstaffel bzw. Mengenrabatt), Streichpreis nur nach § 11 PAngV (N 04.12.) -->
                 <Price :crossed-price="laccicoPreis.durchgestrichen" :price="laccicoPreis.preis" />
                 <span
                   v-if="laccicoPreis.prozent > 0"
@@ -445,18 +445,15 @@ const priceWithProperties = computed(
 
 /**
  * LACCICO (Zettel N 25.11. (5)): Der Preis folgt der Menge, für alle Kundenklassen.
- * Händler: Staffelpreis aus Plenty (ab 25/50/100 Paar), durchgestrichen der Preis für 1 Paar.
+ * Händler: Staffelpreis aus Plenty (ab 25/50/100 Paar).
  * Alle anderen: Mengenrabatt auf den Warenwert wie auf der Kachel (`laccicoEndkundenPreis`), der im Warenkorb abgezogen wird.
  */
 const laccicoPreis = computed(() => {
   const menge = Math.max(1, Number(quantitySelectorValue.value) || 1);
   const aufpreis = getPropertiesPrice(props?.product);
   if (istHaendler.value) {
-    const einzel = productGetters.getGraduatedPriceByQuantity(props?.product, 1)?.unitPrice.value || priceWithProperties.value;
-    const preis = priceWithProperties.value;
-    const durchgestrichen = preis < einzel + aufpreis ? einzel + aufpreis : 0;
-    // ohne „−x %“ für Händler (N 27.11.2026: Staffelpreis allein reicht)
-    return { preis, durchgestrichen, prozent: 0 };
+    // Staffelpreis ohne Streichpreis und ohne „−x %“ (N 27.11.2026; Streichpreis nur bei erfüllter 30-Tage-Bedingung, N 04.12.2026)
+    return { preis: priceWithProperties.value, durchgestrichen: 0, prozent: 0 };
   }
   const basis = laccicoKartenPreis(props?.product);
   return laccicoEndkundenPreis({ ...basis, preis: basis.preis + aufpreis }, menge);
