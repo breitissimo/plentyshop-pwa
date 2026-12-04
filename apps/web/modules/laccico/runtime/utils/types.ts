@@ -82,3 +82,6 @@ export type LaccicoFensterZustand = {
   /** Zufällige Kennung je geöffnetem Fenster, steht im Verlaufseintrag (history.state) */
   kennung: string;
 };
+
+/** Eine Serie unter dem Bannerbild einer Stil-Kategorie im Hauptmenü (Zettel N 04.12.2026). */
+export type LaccicoStilSerie = { link: string; bild: string; kuerzel: string; alt: string };

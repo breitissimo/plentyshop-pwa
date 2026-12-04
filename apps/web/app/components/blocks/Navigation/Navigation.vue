@@ -135,11 +135,12 @@
             @keydown.esc="focusTrigger(index)"
           >
             <!-- Fläche über die ganze Breite wie die übrigen Menüs, Bild direkt unter dem Menüpunkt (N 22.11.2026) -->
-            <div class="w-fit" :style="{ marginLeft: laccicoBannerAbstand + 'px' }">
+            <div class="w-fit" :style="{ marginLeft: laccicoBannerAbstand(menuNode) + 'px' }">
               <LaccicoMegaMenueBanner
                 :bild="laccicoBannerVon(menuNode)"
                 :name="categoryTreeGetters.getName(menuNode)"
                 :link="localePath(generateCategoryLink(menuNode))"
+                :serien="laccicoStilSerienVon(menuNode)"
               />
             </div>
           </div>
@@ -268,6 +269,13 @@ import type { NavigationBlockProps } from './types';
 import LaccicoMegaMenueKacheln from '~~/modules/laccico/runtime/components/LaccicoMegaMenueKacheln.vue';
 import LaccicoMegaMenueBanner from '~~/modules/laccico/runtime/components/LaccicoMegaMenueBanner.vue';
 import { megamenueBanner } from '~~/modules/laccico/runtime/utils/megamenueBilder';
+import {
+  LACCICO_SERIENBILDER,
+  LACCICO_SERIEN_KUERZEL,
+  LACCICO_STIL_SERIEN,
+  laccicoStilBreite,
+} from '~~/modules/laccico/runtime/utils/laccicoSerienbilder';
+import type { LaccicoStilSerie } from '~~/modules/laccico/runtime/utils/types';
 
 const props = withDefaults(defineProps<NavigationBlockProps>(), {
   categories: () => [],
@@ -502,8 +510,41 @@ const laccicoBannerVon = (menuNode: CategoryTreeItem): string =>
 
 /** LACCICO: Mitte des überfahrenen Menüpunkts (px ab linkem Rand der Navigation), dort klappt das Banner auf (N 22.11.2026) */
 const laccicoBannerMitte = ref(0);
-/** Abstand der Bildkachel (144 px breit) vom linken Rand der Fläche (Innenabstand 24 px), damit sie mittig unter dem Menüpunkt steht */
-const laccicoBannerAbstand = computed(() => Math.max(0, Math.round(laccicoBannerMitte.value - 72 - 24)));
+/** LACCICO: nutzbare Breite der Menüfläche (ohne Innenabstand 2 x 24 px), damit breite Stil-Menüs rechts nicht überstehen */
+const laccicoFlaecheBreite = ref(0);
+
+/** Suche einer Kategorie im ganzen Baum (für die Linien unter Form & Durchmesser) */
+const laccicoKategorieSuchen = (knoten: CategoryTreeItem[], id: number): CategoryTreeItem | undefined => {
+  for (const k of knoten) {
+    if (k.id === id) {
+      return k;
+    }
+    const treffer = laccicoKategorieSuchen(k.children ?? [], id);
+    if (treffer) {
+      return treffer;
+    }
+  }
+  return undefined;
+};
+
+/** LACCICO: Serien unter dem Banner einer Stil-Kategorie (Zettel N 04.12.2026), Link direkt auf die Linie unter Form & Durchmesser */
+const laccicoStilSerienVon = (menuNode: CategoryTreeItem): LaccicoStilSerie[] =>
+  (LACCICO_STIL_SERIEN[menuNode.id] ?? []).flatMap((id) => {
+    const linie = laccicoKategorieSuchen(categoryTree.value, id);
+    const bild = LACCICO_SERIENBILDER[id];
+    const kuerzel = LACCICO_SERIEN_KUERZEL[id] ?? '';
+    if (!linie || !bild) {
+      return [];
+    }
+    return [{ link: localePath(generateCategoryLink(linie)), bild, kuerzel, alt: categoryTreeGetters.getName(linie) + ' ' + kuerzel }];
+  });
+
+/** Abstand des Stil-Menüs vom linken Rand der Fläche (Innenabstand 24 px), damit es mittig unter dem Menüpunkt steht, ohne rechts überzustehen */
+const laccicoBannerAbstand = (menuNode: CategoryTreeItem): number => {
+  const breite = laccicoStilBreite(laccicoStilSerienVon(menuNode).length);
+  const links = Math.max(0, Math.round(laccicoBannerMitte.value - breite / 2 - 24));
+  return laccicoFlaecheBreite.value > 0 ? Math.min(links, Math.max(0, laccicoFlaecheBreite.value - breite)) : links;
+};
 
 const onMenuEintragEnter = (event: MouseEvent, menuNode: CategoryTreeItem) => {
   const eintrag = event.currentTarget as HTMLElement | null;
@@ -511,6 +552,7 @@ const onMenuEintragEnter = (event: MouseEvent, menuNode: CategoryTreeItem) => {
   if (eintrag && wurzel) {
     laccicoBannerMitte.value =
       eintrag.getBoundingClientRect().left - wurzel.getBoundingClientRect().left + eintrag.offsetWidth / 2;
+    laccicoFlaecheBreite.value = wurzel.offsetWidth - 48;
   }
   onCategoryMouseEnter(menuNode);
 };
