@@ -206,9 +206,18 @@ html.laccico-fenster-offen {
   width: min(1100px, calc(100vw - 32px));
   max-height: calc(100vh - 32px);
   border-radius: 0.75rem;
+  /* Zettel N 04.12.2026: Am Handy wurde das Fenster unten bei „Ähnliche Artikel“ so breit wie die Liste.
+     Seitlich nie überlaufen, Wischen am Listenende nicht an das Fenster bzw. die Seite weitergeben */
+  overflow-x: hidden;
+  overscroll-behavior: contain;
 }
 .laccico-artikelfenster-inhalt {
   padding: 0 0.5rem 1.5rem;
+  min-width: 0;
+  max-width: 100%;
+}
+.laccico-artikelfenster [data-testid='product-slider'] {
+  overscroll-behavior-x: contain;
 }
 .laccico-artikelfenster-kopf {
   position: sticky;
@@ -248,7 +257,12 @@ html.laccico-fenster-offen {
 /* Handy: ganze Fläche */
 @media (max-width: 767px) {
   .laccico-artikelfenster {
-    width: 100vw;
+    /* an den Bildschirmrändern festmachen statt 100vw: 100vw wächst am Handy mit, sobald irgendetwas
+       seitlich übersteht (Zettel N 04.12.2026) */
+    left: 0;
+    right: 0;
+    width: auto;
+    max-width: 100%;
     height: 100%;
     max-height: 100%;
     border-radius: 0;
