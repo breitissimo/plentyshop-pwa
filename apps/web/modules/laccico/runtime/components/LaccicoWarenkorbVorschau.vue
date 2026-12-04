@@ -2,10 +2,10 @@
   <!-- LACCICO: Warenkorbvorschau beim Überfahren des Warenkorb-Symbols (N 20.11.2026) -->
   <div
     class="laccico-wk-vorschau relative"
-    @mouseenter="oeffnen"
-    @mouseleave="schliessenVerzoegert"
+    @mouseenter="zeigerHinein"
+    @mouseleave="zeigerHinaus"
     @focusin="oeffnen"
-    @focusout="schliessenVerzoegert"
+    @focusout="fokusWeg"
   >
     <slot />
     <div
@@ -213,6 +213,25 @@ const oeffnen = () => {
 const schliessenVerzoegert = () => {
   clearTimeout(zeitgeber);
   zeitgeber = setTimeout(() => (offen.value = false), 250);
+};
+
+/**
+ * Zettel N 04.12.2026: Nach Löschen oder Mengenänderung schloss die Vorschau sofort, weil der angeklickte Knopf verschwindet
+ * (zählt als Fokus verlassen). Jetzt schließt sie nur, wenn die Maus die Vorschau ganz verlässt.
+ */
+let zeigerDrin = false;
+const zeigerHinein = () => {
+  zeigerDrin = true;
+  oeffnen();
+};
+const zeigerHinaus = () => {
+  zeigerDrin = false;
+  schliessenVerzoegert();
+};
+const fokusWeg = () => {
+  if (!zeigerDrin) {
+    schliessenVerzoegert();
+  }
 };
 
 onBeforeUnmount(() => clearTimeout(zeitgeber));

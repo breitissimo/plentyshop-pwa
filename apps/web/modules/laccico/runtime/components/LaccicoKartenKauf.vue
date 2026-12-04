@@ -4,7 +4,8 @@
     class="laccico-kartenkauf"
     :class="{ offen: offen }"
     data-testid="laccico-kartenkauf"
-    @mouseleave="zeigerRaus"
+    @pointerdown="handyAktion"
+    @change="handyAktion"
   >
     <!-- Länge und Menge nebeneinander, Knopf darunter über die volle Breite (N 22.11.2026) -->
     <!-- Zettel N 03.12.2026: aufgeklappt erst nach Klick auf „+“ am Kachelbild (Vorbild Knuspr) oder bei gewählter Länge in der Seitenleiste;
@@ -358,11 +359,62 @@ const plusHover = () => {
 const listeAktiv = () => document.activeElement instanceof HTMLSelectElement && wurzelEnthaelt(document.activeElement);
 const wurzel = useTemplateRef<HTMLElement>('wurzel');
 const wurzelEnthaelt = (el: Element) => Boolean(wurzel.value?.contains(el));
-const zeigerRaus = () => {
-  if (mitMaus() && props.offen && !listeAktiv()) {
+/**
+ * Zettel N 04.12.2026 (Desktop): offen lassen, bis die Maus die ganze Kachel verlässt, nicht nur das Kauffeld.
+ * Nach der Wahl in einer Auswahlliste meldet der Browser manchmal ein Verlassen, obwohl der Zeiger noch über der Kachel steht:
+ * darum zusätzlich die Zeigerposition gegen die Kachel prüfen.
+ */
+const kachel = () => wurzel.value?.closest<HTMLElement>('[data-testid="product-card"]') ?? wurzel.value;
+const zeigerRaus = (e: MouseEvent) => {
+  if (!mitMaus() || !props.offen || listeAktiv()) {
+    return;
+  }
+  const r = kachel()?.getBoundingClientRect();
+  if (r && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) {
+    return;
+  }
+  emit('schliessen');
+};
+
+/**
+ * Zettel N 04.12.2026 (Handy): Das aufgeklappte Feld blieb offen, die Menge im Warenkorb war dann nicht als Zahl am „+“ zu sehen.
+ * Jetzt klappt es zu bei Tipp außerhalb der Kachel und 4 Sekunden nach der letzten Eingabe, wenn schon etwas im Warenkorb liegt.
+ */
+const HANDY_ZU_NACH_MS = 4000;
+let handyZeit: ReturnType<typeof setTimeout> | undefined;
+const handyZuPlanen = () => {
+  clearTimeout(handyZeit);
+  if (mitMaus() || !props.offen || !imKorb.value) {
+    return;
+  }
+  handyZeit = setTimeout(() => {
+    if (props.offen && !listeAktiv() && !sendet.value) {
+      emit('schliessen');
+    }
+  }, HANDY_ZU_NACH_MS);
+};
+const handyAktion = () => {
+  handyZuPlanen();
+};
+watch([imKorb, () => props.offen], handyZuPlanen);
+const tippDraussen = (e: PointerEvent) => {
+  if (mitMaus() || !props.offen) {
+    return;
+  }
+  const k = kachel();
+  if (k && e.target instanceof Node && !k.contains(e.target)) {
     emit('schliessen');
   }
 };
+onMounted(() => {
+  kachel()?.addEventListener('mouseleave', zeigerRaus);
+  document.addEventListener('pointerdown', tippDraussen, true);
+});
+onBeforeUnmount(() => {
+  kachel()?.removeEventListener('mouseleave', zeigerRaus);
+  document.removeEventListener('pointerdown', tippDraussen, true);
+  clearTimeout(handyZeit);
+});
 /**
  * Nach einer Wahl in einer Auswahlliste den Fokus lösen. Nicht sofort zuklappen: die aufgeklappte Liste ragt oft über die Kachel,
  * der Zeiger steht nach der Wahl also draußen; zugeklappt wird beim nächsten Verlassen des Bereichs.

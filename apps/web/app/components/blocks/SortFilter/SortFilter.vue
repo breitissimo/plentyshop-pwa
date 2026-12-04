@@ -1,6 +1,16 @@
 <template>
   <div v-if="showSortAndFilter" data-testid="category-sort-filter">
     <CategorySidebar class="sidebar w-full" :is-open="isOpen" @close="close">
+      <!-- LACCICO (Zettel N 04.12.2026): am Handy steht die Längenauswahl für die ganze Seite ganz oben in den Listeneinstellungen,
+           nicht mehr über dem Kategorietext (dort ausgeblendet, laccico.css › „Längenleiste am Handy“) -->
+      <div class="@md:hidden mb-6" data-testid="laccico-laenge-im-fenster">
+        <div class="flex justify-between py-1 px-4 mb-2 select-none bg-primary-50/50">
+          <div class="py-1 rounded-none uppercase typography-headline-6 font-bold tracking-widest select-none">
+            {{ laengeUeberschrift }}
+          </div>
+        </div>
+        <LaccicoLaengenleiste class="laccico-laengenleiste-fenster px-4" />
+      </div>
       <template v-for="key in props.content?.filtersOrder" :key="key">
         <template v-if="key === 'category' && props.content?.fields.category">
           <CategoryTree
@@ -82,11 +92,19 @@
       </button>
     </CategorySidebar>
 
-    <UiButton variant="tertiary" class="@md:hidden whitespace-nowrap !px-0" @click="open">
+    <!-- LACCICO (Zettel N 04.12.2026): Knopf wirkte schwebend und wenig einladend → Knopf mit Rahmen über die volle Breite,
+         rechts die gewählte Länge bzw. was man dort einstellen kann -->
+    <UiButton
+      variant="secondary"
+      class="@md:hidden w-full !justify-start"
+      data-testid="laccico-listeneinstellungen"
+      @click="open"
+    >
       <template #prefix>
         <SfIconTune />
       </template>
-      {{ t('common.labels.listSettings') }}
+      <span>{{ t('common.labels.listSettings') }}</span>
+      <span class="ml-auto pl-3 text-sm font-normal truncate">{{ listeneinstellungenZusatz }}</span>
     </UiButton>
   </div>
 
@@ -99,8 +117,21 @@
 import { facetGetters } from '@plentymarkets/shop-api';
 import type { SortFilterProps, SortFilterFieldsVisibility } from './types';
 import { SfIconTune, useDisclosure } from '@storefront-ui/vue';
+import LaccicoLaengenleiste from '~~/modules/laccico/runtime/components/blocks/LaccicoLaengenleiste/LaccicoLaengenleiste.vue';
 
 const { data: productsCatalog } = useProducts();
+const { gewaehlt: laccicoLaenge } = useLaccicoLaenge();
+const LISTENEINSTELLUNGEN_ZUSATZ: Record<string, { laenge: string; leer: string }> = {
+  de: { laenge: 'Länge', leer: 'Länge, Filter' },
+  en: { laenge: 'Length', leer: 'Length, filters' },
+  fr: { laenge: 'Longueur', leer: 'Longueur, filtres' },
+};
+const laengeUeberschrift = computed(() => (LISTENEINSTELLUNGEN_ZUSATZ[String(locale.value)] ?? LISTENEINSTELLUNGEN_ZUSATZ.de!).laenge);
+/** Rechts im Knopf „Listeneinstellungen“: gewählte Länge oder was man dort einstellen kann (Zettel N 04.12.2026) */
+const listeneinstellungenZusatz = computed(() => {
+  const texte = LISTENEINSTELLUNGEN_ZUSATZ[String(locale.value)] ?? LISTENEINSTELLUNGEN_ZUSATZ.de!;
+  return laccicoLaenge.value ? `${texte.laenge}: ${laccicoLaenge.value}` : texte.leer;
+});
 
 const props = defineProps<SortFilterProps>();
 
