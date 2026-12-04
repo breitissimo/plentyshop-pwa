@@ -292,3 +292,14 @@ const grundpfad = (pfad: string): string => {
 export const laccicoSeitenMeta = (pfad: string): SeitenMeta | undefined => META[grundpfad(pfad)]?.[sprache()];
 
 export const laccicoErsatzBeschreibung = (): string => ERSATZ[sprache()];
+
+/** LACCICO-Logo als PNG auf dem Plenty-CDN (827 × 204 px) */
+export const LACCICO_LOGO_PNG = 'https://cdn02.plentyone.com/qadol2fdwt1n/frontend/Logo/2026-2-SHOP.png';
+
+/**
+ * Vorschaubild beim Teilen (og:image, Livegang-Prüfung 10.5, 04.12.2026): Die Shop-Vorgabe
+ * `/_nuxt-plenty/images/logo.svg` gibt es nicht (404), und SVG nehmen Facebook/WhatsApp nicht an.
+ * Nur eine absolute Rasterbild-Adresse aus den Shop-Einstellungen wird übernommen, sonst das LACCICO-Logo.
+ */
+export const laccicoTeilenBild = (einstellung?: string): string =>
+  einstellung && /^https?:\/\//.test(einstellung) && !/\.svg(\?|$)/i.test(einstellung) ? einstellung : LACCICO_LOGO_PNG;

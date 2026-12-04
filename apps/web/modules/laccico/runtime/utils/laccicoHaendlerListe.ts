@@ -66,6 +66,9 @@ export const laccicoZeileAusProdukt = (produkt: Product, menge: number): Laccico
 /** Oberkategorien im Menü für Händler (N 23.11.2026): 727 Form & Durchmesser, 731 Farbwelten entdecken */
 export const LACCICO_HAENDLER_MENUE = [727, 731];
 
+/** Seiten (ohne Sprachvorsatz), die Händler nicht aufrufen: Warenkorb in allen Sprachen und Kasse (04.12.2026) */
+export const LACCICO_HAENDLER_GESPERRT = ['/warenkorb', '/basket', '/panier', '/cart', '/checkout', '/readonly-checkout'];
+
 /** Anker der Versandfrage auf der Händlerseite; Ziel des Menüpunkts „Versandkosten“ für Händler (Zettel N 24.11.2026) */
 export const LACCICO_HAENDLER_VERSAND_ANKER = 'haendler-versand';
 

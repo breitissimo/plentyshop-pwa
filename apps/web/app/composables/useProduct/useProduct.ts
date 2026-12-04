@@ -110,6 +110,12 @@ export const useProduct: UseProductReturn = (slug) => {
         },
       ],
     });
+
+    // LACCICO: beim Teilen einer Artikelseite das Artikelbild zeigen statt des Logos (04.12.2026)
+    const titelbild = productGetters.getCoverImage(state.value.data);
+    if (titelbild) {
+      useSeoMeta({ ogImage: titelbild });
+    }
   };
 
   const { shouldUseFakeData } = useEditorState();

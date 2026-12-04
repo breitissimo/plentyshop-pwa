@@ -1,4 +1,4 @@
-import { addImportsDir, addPlugin, addServerHandler, createResolver, defineNuxtModule } from 'nuxt/kit';
+import { addImportsDir, addPlugin, addRouteMiddleware, addServerHandler, createResolver, defineNuxtModule } from 'nuxt/kit';
 
 /**
  * LACCICO: Aussehen und Seiteninhalte des LACCICO-Shops.
@@ -105,6 +105,9 @@ export default defineNuxtModule({
     ];
 
     addImportsDir(resolver.resolve('./runtime/utils'));
+
+    // Händler (Klasse 7) kommen nicht auf Warenkorb und Kasse, sondern auf /haendler (Livegang-Prüfung 3.4, 04.12.2026)
+    addRouteMiddleware({ name: 'laccico-haendler-sperre', path: resolver.resolve('./runtime/middleware/haendler-sperre'), global: true });
 
     addPlugin({ src: resolver.resolve('./runtime/plugins/faq-fenster.client'), mode: 'client' });
     addPlugin({ src: resolver.resolve('./runtime/plugins/google-ads.client'), mode: 'client' });

@@ -166,7 +166,8 @@ const getCategoryOgTitle = () => {
 
 const title = ref(getCategoryMetaTitle());
 const ogTitle = ref(getCategoryOgTitle());
-const ogImage = ref(getOgImage());
+// LACCICO: Vorgabe-Logo der Shop-Vorlage ist 404 und SVG → LACCICO-Logo als PNG (modules/laccico)
+const ogImage = ref(laccicoTeilenBild(getOgImage()));
 const ogDescription = ref(getCategoryMetaDescription());
 const description = ref(getCategoryMetaDescription());
 const keywords = ref(getCategoryMetaKeywords());
@@ -201,7 +202,7 @@ const jsExternalAssets = computed(() =>
 watchEffect(() => {
   title.value = getCategoryMetaTitle();
   ogTitle.value = getCategoryOgTitle();
-  ogImage.value = getOgImage();
+  ogImage.value = laccicoTeilenBild(getOgImage());
   ogDescription.value = getCategoryMetaDescription();
   description.value = getCategoryMetaDescription();
   keywords.value = getCategoryMetaKeywords();
