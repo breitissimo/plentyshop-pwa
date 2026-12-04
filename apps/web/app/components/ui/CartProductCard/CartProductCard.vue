@@ -7,6 +7,7 @@
         :external="ausKasse"
         class="flex items-center justify-center"
         data-testid="cart-product-card-link"
+        @click.capture="fensterKlick"
       >
         <NuxtImg
           v-if="cartItem.variation?.images?.all?.length"
@@ -34,6 +35,7 @@
         :to="path"
         :external="ausKasse"
         variant="secondary"
+        @click.capture="fensterKlick"
         class="w-fit no-underline typography-text-sm @sm:typography-text-lg break-word"
       >
         {{ cartGetters.getItemName(cartItem) }}
@@ -172,6 +174,7 @@
 </template>
 
 <script setup lang="ts">
+import { useLaccicoArtikelFenster } from '~~/modules/laccico/runtime/utils/laccicoArtikelFenster';
 import { productGetters, productBundleGetters, cartGetters, productImageGetters } from '@plentymarkets/shop-api';
 import { SfLoaderCircular, SfIconClose } from '@storefront-ui/vue';
 import type { CartProductCardProps } from '~/components/ui/CartProductCard/types';
@@ -317,6 +320,11 @@ const ausKasse = computed(() => useRoute().meta.layout === 'simplified-header-an
 const path = computed(() => {
   return localePath('/' + cartGetters.getProductPath(cartItem, useCallisto().isEnabled));
 });
+
+// LACCICO (Zettel N 04.12.2026): Artikellinks in Warenkorb und Kasse öffnen das Artikelfenster mit der Länge der Position.
+const artikelFenster = useLaccicoArtikelFenster();
+const fensterKlick = (e: Event) =>
+  artikelFenster.klick(e, productGetters.getItemId(cartItem.variation ?? ({} as Product)), cartItem.variationId, path.value);
 
 const imageAlt = computed(() => {
   const image = cartItem?.variation?.images?.all[0];

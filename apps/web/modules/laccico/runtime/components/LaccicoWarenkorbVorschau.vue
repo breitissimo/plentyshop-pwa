@@ -26,7 +26,7 @@
               :key="position.id"
               class="flex gap-3 px-4 py-2 border-b border-neutral-100 last:border-b-0"
             >
-              <NuxtLink :to="pfad(position)" class="shrink-0" @click="offen = false">
+              <NuxtLink :to="pfad(position)" class="shrink-0" @click.capture="fensterKlick($event, position)" @click="offen = false">
                 <NuxtImg
                   v-if="bild(position)"
                   :src="bild(position)"
@@ -41,6 +41,7 @@
                 <NuxtLink
                   :to="pfad(position)"
                   class="block font-medium no-underline text-neutral-900 hover:underline line-clamp-2"
+                  @click.capture="fensterKlick($event, position)"
                   @click="offen = false"
                 >
                   {{ cartGetters.getItemName(position) }}
@@ -127,7 +128,8 @@
 </template>
 
 <script setup lang="ts">
-import { cartGetters } from '@plentymarkets/shop-api';
+import { cartGetters, productGetters } from '@plentymarkets/shop-api';
+import { useLaccicoArtikelFenster } from '../utils/laccicoArtikelFenster';
 import type { CartItem } from '@plentymarkets/shop-api';
 
 const MAX_SICHTBAR = 5;
@@ -237,6 +239,14 @@ const fokusWeg = () => {
 onBeforeUnmount(() => clearTimeout(zeitgeber));
 
 const pfad = (position: CartItem) => localePath('/' + cartGetters.getProductPath(position, useCallisto().isEnabled));
+
+// Zettel N 04.12.2026: Artikel aus der Vorschau im Artikelfenster öffnen (mit der Länge der Position), Vorschau schließen.
+const artikelFenster = useLaccicoArtikelFenster();
+const fensterKlick = (e: Event, position: CartItem) => {
+  if (artikelFenster.klick(e, position.variation ? productGetters.getItemId(position.variation) : undefined, position.variationId, pfad(position))) {
+    offen.value = false;
+  }
+};
 
 const bild = (position: CartItem) =>
   position.variation ? addModernImageExtension(getImageForViewport(position.variation, 'CartProductCard')) : '';

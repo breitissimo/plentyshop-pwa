@@ -67,10 +67,25 @@ export const useLaccicoArtikelFenster = () => {
     globalThis.history.replaceState({ ...(globalThis.history.state ?? {}), [MERKER]: zustand.value.kennung }, '', pfad);
   };
 
+  /**
+   * Klick auf einen Artikellink (Warenkorb, Warenkorbvorschau, Kasse) öffnet das Fenster statt der Artikelseite
+   * (Zettel N 04.12.2026). Strg/Umschalt/Mittelklick bleiben beim normalen Link. Als `@click.capture` einbinden,
+   * damit der Link selbst nicht mehr navigiert.
+   */
+  const klick = (e: Event, itemId: string | number | undefined, variationId: string | number | undefined, pfad: string) => {
+    const maus = e as MouseEvent;
+    if (!itemId || maus.button > 0 || maus.ctrlKey || maus.metaKey || maus.shiftKey || maus.altKey) return false;
+    if (!oeffnen(itemId, variationId, pfad)) return false;
+    e.preventDefault();
+    e.stopPropagation();
+    return true;
+  };
+
   return {
     zustand,
     istOffen: computed(() => zustand.value.offen),
     oeffnen,
+    klick,
     schliessen,
     zuruecksetzen,
     adresseSetzen,

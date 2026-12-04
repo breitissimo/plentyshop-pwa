@@ -38,7 +38,8 @@ export type LaccicoListenZeile = {
  * Auswahl auf der Kachel: Menge und Preis je Paar der gewählten Länge (null = noch keine Länge).
  * Händler: Staffelpreis netto; Endkunden: Preis für 1 Paar mit Streichpreis der Länge (Rabatt rechnet die Kachel).
  */
-export type LaccicoKartenWahl = { menge: number; preis: number | null; durchgestrichen?: number };
+/** Auswahl im Kachel-Kauffeld; `variationId` = gewählte Länge, damit das Artikelfenster sie übernimmt (Zettel N 04.12.2026) */
+export type LaccicoKartenWahl = { menge: number; preis: number | null; durchgestrichen?: number; variationId?: string };
 
 /** Preis auf der Kachel: Preis je Paar, durchgestrichener Vergleichspreis (0 = keiner), Ersparnis in Prozent (0 = keine) */
 export type LaccicoKartenPreis = { preis: number; durchgestrichen: number; prozent: number };

@@ -238,7 +238,7 @@ const variantenPreise = async (variationId: string) => {
 watch(
   [auswahl, menge, istHaendler],
   async ([variante, anzahl, haendler]) => {
-    const wahl: LaccicoKartenWahl = { menge: Number(anzahl) || 1, preis: null };
+    const wahl: LaccicoKartenWahl = { menge: Number(anzahl) || 1, preis: null, ...(variante ? { variationId: String(variante) } : {}) };
     if (variante) {
       try {
         const preise = await variantenPreise(variante);

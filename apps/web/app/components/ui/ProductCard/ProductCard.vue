@@ -397,8 +397,16 @@ const artikelFensterKlick = (e: Event) => {
   if (isInEditor.value || kachelRoute.meta.type === 'product' || isGlobalProductCategoryTemplate?.value) {
     return;
   }
-  const varianteImLink = productGetters.shouldAppendVariationToLink(product.value) ? variationId.value : undefined;
-  if (artikelFenster.oeffnen(productGetters.getItemId(product.value), varianteImLink, productPath.value)) {
+  // Zettel N 04.12.2026: Ist auf der Kachel eine Länge gewählt (z. B. nach „In den Warenkorb“), öffnet das Fenster mit ihr.
+  const varianteImLink =
+    kartenWahl.value.variationId ||
+    (productGetters.shouldAppendVariationToLink(product.value) ? variationId.value : undefined);
+  // Die Artikelansicht liest die Länge aus der Adresse (…_Artikel_Variante), darum die gewählte Variante anhängen.
+  const fensterPfad =
+    kartenWahl.value.variationId && !productPath.value.endsWith('_' + kartenWahl.value.variationId)
+      ? productPath.value.replace(/_\d+(_\d+)?$/, '') + '_' + productGetters.getItemId(product.value) + '_' + kartenWahl.value.variationId
+      : productPath.value;
+  if (artikelFenster.oeffnen(productGetters.getItemId(product.value), varianteImLink, fensterPfad)) {
     e.preventDefault();
     e.stopPropagation();
   }

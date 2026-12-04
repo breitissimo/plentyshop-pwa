@@ -11,6 +11,7 @@
 </template>
 
 <script setup lang="ts">
+import { useLaccicoArtikelFenster } from '~~/modules/laccico/runtime/utils/laccicoArtikelFenster';
 import type { ProductAttributesProps, ComponentsMapper } from './types';
 import AttributeDropdown from './AttributeDropdown/AttributeDropdown.vue';
 import AttributeBox from './AttributeBox/AttributeBox.vue';
@@ -32,7 +33,12 @@ const route = useRoute();
 
 const normalizedPath = route.path.endsWith('/') ? route.path.slice(0, -1) : route.path;
 const lastSegment = normalizedPath.split('/').pop() ?? '';
-const selectAttributes = ref(lastSegment.split('_').length > 2 || useCallisto().isEnabled);
+// LACCICO (Zettel N 04.12.2026): Im Artikelfenster steht die Kategorie im Router; ist dort eine Variante übergeben
+// (Länge von der Kachel oder Position im Warenkorb), diese Länge vorauswählen.
+const fensterZustand = useLaccicoArtikelFenster().zustand;
+const selectAttributes = ref(
+  lastSegment.split('_').length > 2 || useCallisto().isEnabled || (fensterZustand.value.offen && Boolean(fensterZustand.value.variationId)),
+);
 setAttribute(product.value, selectAttributes.value);
 
 watch(product, (newProduct) => {
