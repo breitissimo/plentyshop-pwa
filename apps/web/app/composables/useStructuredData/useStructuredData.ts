@@ -72,7 +72,8 @@ export const useStructuredData: useStructuredDataReturn = () => {
       '@context': 'https://schema.org',
       '@type': 'Organization',
       url: runtimeConfig.public.domain,
-      logo: runtimeConfig.public.domain + '/_nuxt-plenty/images/logo.png',
+      // LACCICO: /_nuxt-plenty/images/logo.png gibt es nicht (404, 04.12.2026) → LACCICO-Logo auf dem Plenty-CDN
+      logo: LACCICO_LOGO_PNG,
     };
     useHead({
       script: [
