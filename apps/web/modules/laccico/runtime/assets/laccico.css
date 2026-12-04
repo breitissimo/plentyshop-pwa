@@ -810,6 +810,8 @@ body:has(.laccico-kategoriebaum) main .max-w-screen-3xl:has([data-testid='multi-
 .laccico-bestseller-weitere { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; padding-bottom: 0.6rem; border-bottom: 1px solid #eee; font-size: 0.85rem; font-weight: 500; } /* vier Links als graue Knöpfe mittig (Zettel N 23.11.) */
 .laccico-bestseller-weitere a { color: #333; text-decoration: none; background: #e9ebec; border-radius: 4px; padding: 0.35rem 1rem; }
 .laccico-bestseller-weitere a:hover { background: #d9dcde; text-decoration: none !important; }
+/* Restposten und 3er Pack als Knöpfe unter den Serienbildern (N 04.12.2026) */
+.laccico-bestseller-weitere-unten { margin-top: 1.25rem; padding-top: 0.9rem; padding-bottom: 0; border-bottom: 0; border-top: 1px solid #eee; }
 /* Bestseller-Menü darf bis zum unteren Fensterrand reichen (sonst rollt es schon bei 800 px Fensterhöhe) */
 div:has(> [data-testid='laccico-megamenue-bestseller']) { max-height: calc(100vh - var(--laccico-kopf-hoehe, 136px) - 1rem) !important; }
 .laccico-bestseller-kuerzel { display: block; white-space: nowrap; font-size: 0.85rem; font-weight: 400; color: #555; }
