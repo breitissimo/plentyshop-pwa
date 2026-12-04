@@ -1,5 +1,7 @@
 <template>
-  <div data-testid="notifications" class="sticky top-0 right-2 ml-auto w-full max-w-[450px] z-notifications h-0">
+  <!-- LACCICO (N 04.12.2026): flow-root, sonst schob der Abstand my-2 der Meldung durch den Behälter mit h-0 die ganze Seite 8 px nach unten
+       (weißer Streifen über dem Kopf, z. B. bei „In den Warenkorb gelegt“) -->
+  <div data-testid="notifications" class="sticky top-0 right-2 ml-auto w-full max-w-[450px] z-notifications h-0 flow-root">
     <div v-for="notification of notifications" :key="notification.id" class="my-2">
       <UiAlert :size="'base'" :variant="notification.type" class="pl-4">
         <component
