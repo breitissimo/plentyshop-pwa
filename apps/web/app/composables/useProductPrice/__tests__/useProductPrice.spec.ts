@@ -1,5 +1,6 @@
 import type { Product } from '@plentymarkets/shop-api';
 import { ProductPriceFixture } from '../../../../__tests__/__mocks__/product-price.mock';
+import { useProductPrice } from '../useProductPrice';
 
 const productWithPrices = {
   ...ProductPriceFixture,
@@ -28,45 +29,39 @@ describe('useProductPrice', () => {
     product = { ...productWithPrices };
   });
 
-  it('should return price (first graduated price)', () => {
+  // LACCICO (05.12.2026): Preis für 1 Paar statt günstigstem Mengenpreis; Streichpreis nur bei Sonderangebot gegen den
+  // 30-Tage-Tiefstpreis (§ 11 PAngV, N 04.12.2026), kein UVP.
+  it('should return the price for one pair, not the cheapest graduated price', () => {
     const { price } = useProductPrice(product as Product);
 
-    expect(price.value).toBe(90);
+    expect(price.value).toBe(100);
   });
 
-  it('should return special offer price', () => {
+  it('should return special offer price if it is cheaper', () => {
     product.prices.specialOffer.unitPrice.value = 70;
     const { price } = useProductPrice(product as Product);
 
     expect(price.value).toBe(70);
   });
 
-  it('should return graduated price if its cheaper than the special offer', () => {
-    product.prices.specialOffer.unitPrice.value = 91;
+  it('should ignore a special offer that is more expensive than the regular price', () => {
+    product.prices.specialOffer.unitPrice.value = 101;
     const { price } = useProductPrice(product as Product);
 
-    expect(price.value).toBe(90);
+    expect(price.value).toBe(100);
   });
 
-  it('should return crossed price', () => {
+  it('should return no crossed price without special offer (no RRP comparison)', () => {
     product.prices.specialOffer.unitPrice.value = 0;
     const { crossedPrice } = useProductPrice(product as Product);
 
-    expect(crossedPrice.value).toBe(120);
+    expect(crossedPrice.value).toBeNull();
   });
 
-  it('should return price instead of crossed price if there is a special offer', () => {
+  it('should cross out the lowest price of the last 30 days for a special offer', () => {
     product.prices.specialOffer.unitPrice.value = 70;
     const { crossedPrice } = useProductPrice(product as Product);
 
-    expect(crossedPrice.value).toBe(100);
-  });
-
-  it('should return crossed price if there is no special offer', () => {
-    product.prices.specialOffer.unitPrice.value = 0;
-
-    const { crossedPrice } = useProductPrice(product as Product);
-
-    expect(crossedPrice.value).toBe(120);
+    expect(crossedPrice.value).toBe(80);
   });
 });

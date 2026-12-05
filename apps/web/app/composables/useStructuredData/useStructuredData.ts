@@ -7,6 +7,7 @@ import type {
   SetProductCanonicalMetaData,
   UseStructuredDataState,
 } from './types';
+import { laccicoVerfuegbarkeitSchema } from '~~/modules/laccico/runtime/utils/laccicoKarte';
 import { productGetters, reviewGetters, productSeoSettingsGetters } from '@plentymarkets/shop-api';
 import type { Product, CanonicalAlternate } from '@plentymarkets/shop-api';
 import type {
@@ -168,7 +169,8 @@ export const useStructuredData: useStructuredDataReturn = () => {
       price: Number(price.value),
       url: productPath ? `${runtimeConfig.public.domain}${productPath}` : undefined,
       priceSpecification,
-      availability: productSeoSettingsGetters.getMappedAvailability(product) as ItemAvailability,
+      // LACCICO: leere Zuordnung in Shop 6 → Ceres-Zuordnung (laccicoKarte.ts)
+      availability: laccicoVerfuegbarkeitSchema(product, productSeoSettingsGetters.getMappedAvailability(product)) as ItemAvailability,
       itemCondition: productSeoSettingsGetters.getConditionOfItem(product) as OfferItemCondition,
       ...(priceValidUntil !== '' && { priceValidUntil }),
     };

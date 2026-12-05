@@ -24,6 +24,8 @@
         }"
         :width="breakpointConfig.dimensions.width"
         :height="breakpointConfig.dimensions.height"
+        :loading="ladeArt"
+        :fetchpriority="istErstesBild ? 'high' : undefined"
         data-testid="image-block-image"
       />
     </component>
@@ -51,6 +53,11 @@ const { getBlockDepth } = useBlockManager();
 const props = defineProps<ImageProps>();
 
 const hasImage = computed(() => !!props.content?.image);
+// LACCICO (Livegang 8.1/8.2, 05.12.2026): Bilder in den ersten zwei Seitenblöcken (sichtbarer Bereich, z. B. Kopfzeile + Banner
+// der Infoseiten) sofort laden, das Bild im ersten Block mit hoher Priorität; alle weiteren erst beim Scrollen.
+// Das Karussell gibt die Ladeart je Folie vor (Folie 2 ff. lazy).
+const istErstesBild = computed(() => (props.index ?? 0) === 0 && (props.slideIndex ?? 0) === 0);
+const ladeArt = computed(() => props.lazyLoading ?? ((props.index ?? 0) < 2 ? 'eager' : 'lazy'));
 const isExternalLink = (link: string | undefined) => !!link && /^(https?:)?\/\//.test(link);
 const linkTarget = computed(() => {
   const target = props.content?.image?.linktarget?.trim();

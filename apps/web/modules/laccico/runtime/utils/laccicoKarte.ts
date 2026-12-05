@@ -56,3 +56,22 @@ export const laccicoEndkundenPreis = (basis: LaccicoKartenPreis, menge: number):
 
 /** Sterne nur zeigen, wenn es Bewertungen gibt (Ceres zeigt bei 0 Bewertungen keine Sterne). */
 export const laccicoSterneZeigen = (product: Product) => (productGetters.getTotalReviews(product) ?? 0) > 0;
+
+/**
+ * Verfügbarkeit für die Produktdaten an Google (Livegang 6.6, 05.12.2026). Shop 6 hat keine Zuordnung in den
+ * SEO-Einstellungen (Plenty liefert `mappedAvailability` leer); dann gilt die Zuordnung aus Ceres
+ * (Ceres-Einstellung availability.mapping: 1 = InStock, 2 = OutOfStock). Ist nichts verkäuflich, OutOfStock.
+ */
+export const LACCICO_VERFUEGBARKEIT_SCHEMA: Record<number, string> = {
+  1: 'https://schema.org/InStock',
+  2: 'https://schema.org/OutOfStock',
+};
+export const laccicoVerfuegbarkeitSchema = (product: Product, ausPlenty: string): string => {
+  if (ausPlenty) {
+    return ausPlenty;
+  }
+  if (!productGetters.isSalable(product)) {
+    return 'https://schema.org/OutOfStock';
+  }
+  return LACCICO_VERFUEGBARKEIT_SCHEMA[Number(productGetters.getAvailabilityId(product))] ?? 'https://schema.org/InStock';
+};

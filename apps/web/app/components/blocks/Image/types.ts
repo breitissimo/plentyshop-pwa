@@ -4,6 +4,10 @@ export type ImageProps = {
   content: ImageContent;
   configuration?: object;
   index?: number;
+  /** LACCICO: vom Karussell gesetzt (Folie 2 ff. = lazy) */
+  lazyLoading?: 'lazy' | 'eager';
+  /** LACCICO: Nummer der Karussell-Folie */
+  slideIndex?: number;
   meta: {
     uuid: string;
   };
