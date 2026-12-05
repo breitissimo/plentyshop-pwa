@@ -1,7 +1,9 @@
 <template>
   <!-- LACCICO: Klasse laccico-hauptmenue = ganzes Hauptmenü in Averta Light (N 22.11.2026, wie Ceres) -->
   <div ref="referenceRef" :style="navigationRootStyle" class="relative w-full laccico-hauptmenue">
-    <nav v-if="viewport.isGreaterOrEquals('lg')" ref="floatingRef" @mouseleave="onMouseLeave">
+    <!-- LACCICO (Livegang 8.1, 05.12.2026): Sichtbarkeit per CSS statt v-if; der Server kennt beim ersten Besuch die Breite nicht
+         (iPad/Fenster 768-1039 px bekamen die Menüzeile, nach dem Laden fiel sie weg, Seite sprang 121 px, CLS 0,47) -->
+    <nav ref="floatingRef" class="hidden @lg:block" @mouseleave="onMouseLeave">
       <ul :class="navigationContainerClasses" :style="navigationContainerStyle" @focusout="onNavBlur">
         <!-- LACCICO: Logo links in der Menüzeile, Menü rechts daneben (wie Ceres) -->
         <li v-if="props.content?.logo?.show" class="flex items-center mr-auto laccico-nav-logo">
@@ -159,90 +161,89 @@
       </ul>
     </nav>
 
-    <template v-else>
-      <div v-if="isOpen" class="fixed z-drawer-backdrop inset-0 bg-neutral-500 bg-opacity-50" />
-      <SfDrawer
-        ref="drawerReference"
-        v-model="isOpen"
-        placement="left"
-        class="right-12 max-w-96 bg-white overflow-y-auto z-drawer laccico-hauptmenue"
-      >
-        <nav>
-          <div class="flex items-center justify-between p-4">
-            <p class="typography-text-base font-medium">{{ t('common.actions.browseProducts') }}</p>
-            <UiButton
-              variant="tertiary"
-              square
-              :aria-label="t('common.navigation.closeMenu')"
-              class="ml-2"
-              @click="close()"
+    <!-- LACCICO: Seitenmenü (Handy/Tablet) immer da; geschlossen unsichtbar, geöffnet nur über den Menüknopf, der ab @lg ausgeblendet ist -->
+    <div v-if="isOpen" class="fixed z-drawer-backdrop inset-0 bg-neutral-500 bg-opacity-50" />
+    <SfDrawer
+      ref="drawerReference"
+      v-model="isOpen"
+      placement="left"
+      class="right-12 max-w-96 bg-white overflow-y-auto z-drawer laccico-hauptmenue"
+    >
+      <nav>
+        <div class="flex items-center justify-between p-4">
+          <p class="typography-text-base font-medium">{{ t('common.actions.browseProducts') }}</p>
+          <UiButton
+            variant="tertiary"
+            square
+            :aria-label="t('common.navigation.closeMenu')"
+            class="ml-2"
+            @click="close()"
+          >
+            <SfIconClose aria-hidden="true" class="text-neutral-500" />
+          </UiButton>
+        </div>
+        <ul v-if="activeMenu" class="mt-2 mb-6">
+          <li v-if="activeMenu.id !== 0">
+            <SfListItem
+              size="lg"
+              tag="button"
+              type="button"
+              class="nav-hover-bg"
+              :aria-label="t('common.actions.back') + ' - ' + categoryTreeGetters.getName(activeMenu)"
+              @click="goBack()"
             >
-              <SfIconClose aria-hidden="true" class="text-neutral-500" />
-            </UiButton>
-          </div>
-          <ul v-if="activeMenu" class="mt-2 mb-6">
-            <li v-if="activeMenu.id !== 0">
+              <div class="flex items-center">
+                <SfIconArrowBack aria-hidden="true" class="text-neutral-500" />
+                <p class="ml-5 font-medium">{{ categoryTreeGetters.getName(activeMenu) }}</p>
+              </div>
+            </SfListItem>
+          </li>
+          <template v-for="node in activeMenu.children" :key="node.id">
+            <li v-if="node.childCount === 0">
               <SfListItem
                 size="lg"
-                tag="button"
-                type="button"
+                :tag="NuxtLink"
+                :href="localePath(generateCategoryLink(node))"
                 class="nav-hover-bg"
-                :aria-label="t('common.actions.back') + ' - ' + categoryTreeGetters.getName(activeMenu)"
-                @click="goBack()"
+                @click="close()"
               >
                 <div class="flex items-center">
-                  <SfIconArrowBack aria-hidden="true" class="text-neutral-500" />
-                  <p class="ml-5 font-medium">{{ categoryTreeGetters.getName(activeMenu) }}</p>
+                  <p class="text-left">{{ categoryTreeGetters.getName(node) }}</p>
+                  <SfCounter class="ml-2">{{ categoryTreeGetters.getCount(node) }}</SfCounter>
                 </div>
               </SfListItem>
             </li>
-            <template v-for="node in activeMenu.children" :key="node.id">
-              <li v-if="node.childCount === 0">
-                <SfListItem
-                  size="lg"
-                  :tag="NuxtLink"
-                  :href="localePath(generateCategoryLink(node))"
-                  class="nav-hover-bg"
+            <li v-else>
+              <div class="flex items-center nav-hover-bg">
+                <NuxtLink
+                  class="flex-1 m-0 px-4 py-3 text-left"
+                  :to="localePath(generateCategoryLink(node))"
                   @click="close()"
                 >
                   <div class="flex items-center">
-                    <p class="text-left">{{ categoryTreeGetters.getName(node) }}</p>
+                    <p class="text-left typography-text-lg">{{ categoryTreeGetters.getName(node) }}</p>
                     <SfCounter class="ml-2">{{ categoryTreeGetters.getCount(node) }}</SfCounter>
                   </div>
-                </SfListItem>
-              </li>
-              <li v-else>
-                <div class="flex items-center nav-hover-bg">
-                  <NuxtLink
-                    class="flex-1 m-0 px-4 py-3 text-left"
-                    :to="localePath(generateCategoryLink(node))"
-                    @click="close()"
-                  >
-                    <div class="flex items-center">
-                      <p class="text-left typography-text-lg">{{ categoryTreeGetters.getName(node) }}</p>
-                      <SfCounter class="ml-2">{{ categoryTreeGetters.getCount(node) }}</SfCounter>
-                    </div>
-                  </NuxtLink>
-                  <button
-                    type="button"
-                    class="flex justify-center items-center h-full w-16 px-4"
-                    :aria-label="t('common.navigation.showSubcategories') + ' - ' + categoryTreeGetters.getName(node)"
-                    @click="goNext(node.id)"
-                  >
-                    <SfIconChevronRight aria-hidden="true" class="text-neutral-500" />
-                  </button>
-                </div>
-              </li>
-            </template>
-            <li v-if="istHaendler && activeMenu.id === 0">
-              <SfListItem size="lg" :tag="NuxtLink" :href="haendlerVersandLink" class="nav-hover-bg" @click="close()">
-                <p class="text-left">{{ haendlerText.menueVersand }}</p>
-              </SfListItem>
+                </NuxtLink>
+                <button
+                  type="button"
+                  class="flex justify-center items-center h-full w-16 px-4"
+                  :aria-label="t('common.navigation.showSubcategories') + ' - ' + categoryTreeGetters.getName(node)"
+                  @click="goNext(node.id)"
+                >
+                  <SfIconChevronRight aria-hidden="true" class="text-neutral-500" />
+                </button>
+              </div>
             </li>
-          </ul>
-        </nav>
-      </SfDrawer>
-    </template>
+          </template>
+          <li v-if="istHaendler && activeMenu.id === 0">
+            <SfListItem size="lg" :tag="NuxtLink" :href="haendlerVersandLink" class="nav-hover-bg" @click="close()">
+              <p class="text-left">{{ haendlerText.menueVersand }}</p>
+            </SfListItem>
+          </li>
+        </ul>
+      </nav>
+    </SfDrawer>
   </div>
 </template>
 

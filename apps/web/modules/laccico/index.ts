@@ -20,6 +20,19 @@ export default defineNuxtModule({
 
     nuxt.options.css.push(resolver.resolve('./runtime/assets/laccico.css'));
 
+    // Livegang 8.1 (05.12.2026): Averta Light (Fließtext) und Bold (Überschriften) vorladen; ohne Vorladen brach der Text nach
+    // dem Nachladen der Schrift anders um, auf der Artikelseite (820 px) sprang der Preis um 40 px (CLS 0,15)
+    nuxt.options.app.head.link = [
+      ...(nuxt.options.app.head.link ?? []),
+      ...['light', 'bold'].map((schnitt) => ({
+        rel: 'preload' as const,
+        as: 'font' as const,
+        type: 'font/woff2',
+        crossorigin: 'anonymous' as const,
+        href: `/_nuxt-plenty/laccico/fonts/averta-${schnitt}-webfont.woff2`,
+      })),
+    ];
+
     const oeffentlich = nuxt.options.runtimeConfig.public as Record<string, unknown>;
     const standard: Record<string, string> = {
       primaryColor: '#4e6066',

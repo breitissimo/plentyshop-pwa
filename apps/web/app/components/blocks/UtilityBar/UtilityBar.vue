@@ -61,12 +61,12 @@
         :style="{ backgroundColor: headerBackgroundColor, ...paddingStyles }"
         data-testid="navbar-top-desktop"
       >
+        <!-- LACCICO (Livegang 8.1, 05.12.2026): Menüknopf per CSS ausblenden statt v-if (sonst Seitensprung nach dem Laden) -->
         <UiButton
-          v-if="viewport.isLessThan('lg')"
           variant="tertiary"
           square
           :aria-label="t('common.navigation.openMenu')"
-          class="mr-2 hover:!bg-header-400"
+          class="mr-2 hover:!bg-header-400 @lg:!hidden"
           :style="{ color: iconColor }"
           @click="openMegaMenu"
         >

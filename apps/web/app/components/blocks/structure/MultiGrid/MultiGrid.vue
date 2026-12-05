@@ -30,7 +30,9 @@
         </div>
       </template>
 
-      <ClientOnly>
+      <!-- LACCICO (Livegang 8.1, 05.12.2026): ClientOnly nur im Editor; sonst setzt der Server ein leeres <span> als Rasterzelle,
+           das Kauffeld der Artikelseite rutschte in Tablet-Breite in die zweite Zeile und sprang nach dem Laden hoch (CLS 0,29) -->
+      <ClientOnly v-if="gridRow.free > 0 && shouldEnableEditorFeatures">
         <div
           v-if="gridRow.free > 0 && shouldEnableEditorFeatures"
           :class="`col-span-${gridRow.free}`"
