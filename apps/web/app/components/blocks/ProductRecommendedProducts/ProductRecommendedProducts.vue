@@ -9,6 +9,8 @@
       :message="getEditorTranslation('last-seen-tracking-disabled-hint')"
     />
     <ProductSlider v-if="shouldShowSlider" :items="recommendedProducts" />
+    <!-- LACCICO (Livegang 8.1, 05.12.2026): Platz einer Artikelreihe freihalten, bis sie geladen ist (sonst springt die Seite, CLS 0,15) -->
+    <div v-else-if="platzhalterZeigen" class="h-96" aria-hidden="true" data-testid="recommended-placeholder" />
   </div>
 </template>
 
@@ -38,6 +40,7 @@ const firstCategoryId = categoryTree.value?.find((category) => category.type ===
 const categoryId = productGetters.getCategoryIds(currentProduct.value)[0] ?? '';
 
 const shouldRenderAfterUpdate = ref(false);
+const leerGeladen = ref(false);
 
 const { data: recommendedProducts, fetchProductRecommended } = useProductRecommended(props.meta.uuid);
 const { registerBlockVisibility } = useBlocksVisibility();
@@ -56,6 +59,12 @@ const shouldShowSlider = computed(
     (shouldRender.value || shouldRenderAfterUpdate.value),
 );
 
+// LACCICO: Platzhalter nur für Kategorie- und Cross-Selling-Listen (zuletzt angesehen kann leer sein), nicht im Editor;
+// auch solange der Block noch nicht geladen werden darf (shouldLoad false bis zum Sichtbarwerden)
+const platzhalterZeigen = computed(
+  () => !isEditMode.value && !leerGeladen.value && (isCategory.value || !!isProduct.value),
+);
+
 const shouldRender = computed(() => props.shouldLoad === undefined || props.shouldLoad === true);
 const shouldFetch = computed(() => {
   return isNearViewport.value && shouldRender.value && (isCategory.value || isProduct.value || isLastSeen.value);
@@ -72,6 +81,7 @@ watch(
     if (visible) {
       const products = await fetchProductRecommended(contentSource.value);
       registerBlockVisibility(props.meta.uuid, (products?.length ?? 0) > 0);
+      leerGeladen.value = (products?.length ?? 0) === 0;
       shouldRenderAfterUpdate.value = true;
     }
   },
