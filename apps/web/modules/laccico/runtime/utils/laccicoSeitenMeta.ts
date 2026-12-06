@@ -303,3 +303,12 @@ export const LACCICO_LOGO_PNG = 'https://cdn02.plentyone.com/qadol2fdwt1n/fronte
  */
 export const laccicoTeilenBild = (einstellung?: string): string =>
   einstellung && /^https?:\/\//.test(einstellung) && !/\.svg(\?|$)/i.test(einstellung) ? einstellung : LACCICO_LOGO_PNG;
+
+/**
+ * Artikeladresse ohne Varianten-ID, gleiche Regel wie der Cloudflare-Worker „canonical-rewriter“
+ * (`07_Shop\Skripte\Cloudflare_canonical-rewriter.js` › adresseOhneVariante): `…_273_1297` → `…_273`,
+ * `/a-273` → `_273`, ohne `?…`. Livegang 6.3 (06.12.2026): Der Server liefert das Canonical schon so
+ * (Worker), nach dem Laden setzte die PWA es aber wieder mit Varianten-ID (Plenty-Vorgabe).
+ */
+export const laccicoAdresseOhneVariante = (href: string): string =>
+  (href.split('?')[0] ?? '').replace(/_(\d+)_\d+(\/?)$/, '_$1$2').replace(/\/a-(\d+)(\/?)$/, '_$1$2');

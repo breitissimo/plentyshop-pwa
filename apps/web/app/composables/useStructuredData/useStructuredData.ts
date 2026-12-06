@@ -328,7 +328,8 @@ export const useStructuredData: useStructuredDataReturn = () => {
         productSeoSettingsGetters.getCanonicalHref(canonical) ||
         `${runtimeConfig.public.domain}${localePath(route.path)}`;
 
-      const canonicalUrl = applyTrailingSlashToUrl(canonicalHref);
+      // LACCICO: ohne Varianten-ID wie der Cloudflare-Worker (Livegang 6.3, 06.12.2026)
+      const canonicalUrl = applyTrailingSlashToUrl(laccicoAdresseOhneVariante(canonicalHref));
       useHead({
         link: [{ rel: 'canonical', href: canonicalUrl }],
       });
@@ -338,7 +339,7 @@ export const useStructuredData: useStructuredDataReturn = () => {
         return {
           rel: 'alternate' as const,
           hreflang: productSeoSettingsGetters.getCanonicalAlternateHreflang(item),
-          href: applyTrailingSlashToUrl(productSeoSettingsGetters.getCanonicalAlternateHref(item)),
+          href: applyTrailingSlashToUrl(laccicoAdresseOhneVariante(productSeoSettingsGetters.getCanonicalAlternateHref(item))),
         };
       });
 

@@ -69,7 +69,8 @@ import { SfDropdown, SfIconMoreHoriz } from '@storefront-ui/vue';
 import type { BreadcrumbsProps } from '~/components/ui/Breadcrumbs/types';
 import type { WithContext, BreadcrumbList as SchemaBreadcrumbList, ListItem as SchemaListItem } from 'schema-dts';
 
-defineProps<BreadcrumbsProps>();
+const props = defineProps<BreadcrumbsProps>();
+const runtimeConfig = useRuntimeConfig();
 
 const localePath = useLocalizedPath();
 const dropdownOpened = ref(false);
@@ -83,7 +84,30 @@ const toggle = () => {
 const NuxtLink = resolveComponent('NuxtLink');
 const route = useRoute();
 
+/**
+ * LACCICO (Livegang 6.5, 06.12.2026): Google zeigt die Namen aus BreadcrumbList im Suchergebnis.
+ * Sind sichtbare Brotkrumen vorhanden, deren Namen und absolute Adressen verwenden
+ * (vorher Adressteile wie „form-durchmesser“, „f6cs_341“, „Home“, auf EN zusätzlich „en“).
+ * Das letzte Glied (aktuelle Seite) ohne Adresse, wie von Google erlaubt.
+ */
+const breadcrumbListFromProps = (): SchemaListItem[] =>
+  props.breadcrumbs.map((crumb, index) => {
+    const listItem: SchemaListItem = { '@type': 'ListItem', position: index + 1, name: crumb.name };
+    if (index < props.breadcrumbs.length - 1 && crumb.link) {
+      listItem.item = `${runtimeConfig.public.domain}${localePath(crumb.link)}`;
+    }
+    return listItem;
+  });
+
 const structuredData = computed<WithContext<SchemaBreadcrumbList>>(() => {
+  if (props.breadcrumbs.length > 0) {
+    return {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: breadcrumbListFromProps(),
+    };
+  }
+
   const segments = route.path.split('/').filter(Boolean);
 
   const itemListElement: SchemaListItem[] = [
