@@ -4,6 +4,7 @@ import { paypalGetters } from '@plentymarkets/shop-api';
 import type { PayPalScript, PayPalLoadScript, PayPalVisibilityLocations } from '../../types';
 import { PayPalPayLaterKey, PayPalPaymentKey } from '../../types';
 import { usePayPalVisibility } from '../usePayPalVisibility';
+import { laccicoPayPalFehlerZeigen } from '../../../../laccico/runtime/utils/laccicoPayPalFehler';
 
 const localeMap: Record<string, string> = { de: 'de_DE' };
 const getLocaleForPayPal = (locale: string): string => localeMap[locale] || 'en_US';
@@ -264,8 +265,9 @@ export const usePayPal = () => {
     try {
       const { data } = await useSdk().plentysystems.doCreatePayPalOrder(params);
       state.value.order = data ?? null;
-    } catch (error) {
-      useHandleError(error as ApiError);
+    } catch {
+      // LACCICO: verständliche Meldung statt „unbekannter Fehler“ (N 06.12.2026)
+      laccicoPayPalFehlerZeigen();
       state.value.order = null;
     } finally {
       state.value.loading = false;

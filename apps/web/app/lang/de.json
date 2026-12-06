@@ -697,7 +697,7 @@
       "required": "Passwort ist erforderlich.",
       "valid": "Passwort muss mindestens einen Buchstaben und eine Zahl enthalten."
     },
-    "paymentCancelled": "Die Zahlung wurde abgebrochen. Versuche es bitte erneut.",
+    "paymentCancelled": "Die Zahlung wurde abgebrochen. Bitte versuchen Sie es erneut.",
     "paymentFailed": "Die Zahlung ist fehlgeschlagen. Versuche es bitte erneut.",
     "pleaseFillOutAllFields": "Bitte füllen Sie alle diese Felder aus.",
     "requiredField": "Dieses Feld ist erforderlich.",

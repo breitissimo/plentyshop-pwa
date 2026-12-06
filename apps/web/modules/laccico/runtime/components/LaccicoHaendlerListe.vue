@@ -78,17 +78,6 @@
                   :aria-label="text.menge"
                   @change="mengeAendern(z.variationId, $event)"
                 />
-                <!-- Bestand je Zeile: sofort lieferbar / mit Nachlieferung (Zettel N 23.11.2026) -->
-                <div
-                  v-if="aufteilung(z)"
-                  class="laccico-haendlerliste-bestand"
-                  data-testid="laccico-haendlerliste-bestand"
-                >
-                  <template v-if="aufteilung(z)!.spaeter === 0">{{ text.vorraetig }}</template>
-                  <template v-else>
-                    {{ aufteilung(z)!.sofort }} {{ text.sofort }} · {{ aufteilung(z)!.spaeter }} {{ text.spaeter }}
-                  </template>
-                </div>
               </td>
               <td class="rechts">{{ preisText(z) }}</td>
               <td class="rechts">{{ zeilenSumme(z) }}</td>
@@ -116,6 +105,19 @@
             </tr>
           </tfoot>
         </table>
+
+        <!-- Pflichtfrage statt Bestand je Zeile (N 06.12.2026): Teillieferung erwünscht? -->
+        <fieldset class="laccico-haendlerliste-teil" data-testid="laccico-haendlerliste-teil">
+          <legend>{{ text.teilFrage }} <span aria-hidden="true">*</span></legend>
+          <label>
+            <input v-model="teillieferung" type="radio" name="laccico-teillieferung" value="ja" required />
+            {{ text.teilJa }}
+          </label>
+          <label>
+            <input v-model="teillieferung" type="radio" name="laccico-teillieferung" value="nein" required />
+            {{ text.teilNein }}
+          </label>
+        </fieldset>
 
         <label class="laccico-haendlerliste-notiz">
           {{ text.notiz }}
@@ -178,6 +180,8 @@ const turnstile = ref('');
 const turnstileElement = ref();
 const notiz = ref('');
 const sendet = ref(false);
+/** Antwort auf „Teillieferung erwünscht?“; leer = noch nicht gewählt (Pflicht) */
+const teillieferung = ref<'' | 'ja' | 'nein'>('');
 
 // Leiste am unteren Rand: auf/zu per Klick oder Wischen; auf dem Handy über der unteren Navigationsleiste
 const offen = ref(false);
@@ -280,7 +284,6 @@ onBeforeUnmount(() => {
   groessen?.disconnect();
   document.documentElement.classList.remove('laccico-haendlerliste-an', 'laccico-haendlerliste-auf');
   clearTimeout(neuZeit);
-  clearTimeout(bestandZeit);
 });
 
 const preisText = (z: LaccicoListenZeile) => {
@@ -293,53 +296,6 @@ const zeilenSumme = (z: LaccicoListenZeile) => {
   return preis === null ? '–' : format(preis * z.menge);
 };
 
-/** Lagerbestand je Variante, vom PWA-Server (server/routes/laccico-bestand.get.ts); null = unbekannt */
-const bestand = ref<Record<string, number | null>>({});
-let bestandZeit: ReturnType<typeof setTimeout> | undefined;
-
-const bestandLaden = async () => {
-  const fehlend = zeilen.value.map((z) => z.variationId).filter((id) => !(String(id) in bestand.value));
-  if (!fehlend.length) {
-    return;
-  }
-  try {
-    const antwort = await $fetch<Record<string, number | null>>('/laccico-bestand', {
-      query: { ids: fehlend.join(',') },
-    });
-    bestand.value = { ...bestand.value, ...antwort };
-  } catch {
-    // ohne Bestand bleibt die Zeile wie bisher
-  }
-};
-
-// beim Öffnen und bei neuen Zeilen nachladen (kurz gebündelt)
-watch([offen, () => zeilen.value.length], () => {
-  clearTimeout(bestandZeit);
-  if (offen.value) {
-    bestandZeit = setTimeout(bestandLaden, 300);
-  }
-});
-
-/** Aufteilung der Menge: was sofort geht, was mit der Nachlieferung kommt */
-const aufteilung = (z: LaccicoListenZeile) => {
-  const lager = bestand.value[String(z.variationId)];
-  if (lager === null || lager === undefined) {
-    return null;
-  }
-  const sofort = Math.min(z.menge, lager);
-  return { sofort, spaeter: z.menge - sofort };
-};
-
-const aufteilungText = (z: LaccicoListenZeile) => {
-  const a = aufteilung(z);
-  if (!a) {
-    return '';
-  }
-  return a.spaeter === 0
-    ? text.value.vorraetig
-    : `${a.sofort} ${text.value.sofort} · ${a.spaeter} ${text.value.spaeter}`;
-};
-
 const mengeAendern = (variationId: number, ereignis: Event) => {
   mengeSetzen(variationId, Number((ereignis.target as HTMLInputElement).value));
 };
@@ -348,14 +304,14 @@ const mengeAendern = (variationId: number, ereignis: Event) => {
 const listeAlsText = () => {
   const kopf = [
     `${text.value.betreff}`,
+    `Teillieferung erwünscht: ${teillieferung.value === 'ja' ? 'JA' : 'NEIN – bitte alles zusammen liefern'}`,
     `Kunde: ${userGetters.getFullName(user.value!) || ''} (Kundennr. ${user.value?.id ?? '?'})`,
     `E-Mail: ${userGetters.getEmailAddress(user.value!) || ''}`,
     '',
   ];
   const positionen = zeilen.value.map(
     (z) =>
-      `${z.menge} Paar | ${z.nummer} | ${z.name} | ${z.laenge} | Variante ${z.variationId} | ${preisText(z)} je Paar | ${zeilenSumme(z)}` +
-      (aufteilungText(z) ? ` | ${aufteilungText(z)}` : ''),
+      `${z.menge} Paar | ${z.nummer} | ${z.name} | ${z.laenge} | Variante ${z.variationId} | ${preisText(z)} je Paar | ${zeilenSumme(z)}`,
   );
   const fuss = ['', `${text.value.summe}: ${format(summe.value)} (${paare.value} Paar)`];
   if (notiz.value.trim()) {
@@ -366,6 +322,10 @@ const listeAlsText = () => {
 
 const absenden = async () => {
   if (!zeilen.value.length || !user.value) {
+    return;
+  }
+  if (!teillieferung.value) {
+    send({ type: 'warning', message: text.value.teilFehlt });
     return;
   }
   // Spamschutz noch nicht bestanden: erklären statt grauem Knopf (N 23.11.2026)
@@ -386,6 +346,7 @@ const absenden = async () => {
       send({ type: 'positive', message: text.value.gesendet });
       leeren();
       notiz.value = '';
+      teillieferung.value = '';
     } else {
       send({ type: 'negative', message: text.value.fehler });
     }
@@ -415,7 +376,7 @@ const druckSeite = () => {
       (z) => `<tr>
         <td>${html(z.name)}<div class="nr">${html(z.nummer)}</div></td>
         <td>${html(z.laenge)}</td>
-        <td class="r">${html(z.menge)}${aufteilungText(z) ? `<div class="nr">${html(aufteilungText(z))}</div>` : ''}</td>
+        <td class="r">${html(z.menge)}</td>
         <td class="r">${html(preisText(z))}</td>
         <td class="r">${html(zeilenSumme(z))}</td>
       </tr>`,
@@ -450,6 +411,7 @@ const druckSeite = () => {
     user.value?.id ? `<br>Kd.-Nr. ${html(user.value.id)}` : ''
   }</div></div>
 <h1>${html(t.titel)}</h1>
+${teillieferung.value ? `<p><b>${html(t.teilFrage)}</b> ${html(teillieferung.value === 'ja' ? t.teilJa : t.teilNein)}</p>` : ''}
 <table>
   <thead><tr><th>${html(t.artikel)}</th><th>${html(t.laenge)}</th><th class="r">${html(t.menge)}</th><th class="r">${html(t.preis)}</th><th class="r">${html(t.summe)}</th></tr></thead>
   <tbody>${zeilenHtml}</tbody>
@@ -592,13 +554,6 @@ const drucken = () => {
   background: #fff7e0;
   transition: background 1s;
 }
-.laccico-haendlerliste-bestand {
-  margin-top: 2px;
-  font-size: 0.72rem;
-  line-height: 1.2;
-  color: #555;
-  white-space: nowrap;
-}
 .laccico-haendlerliste-menge {
   width: 5rem;
   text-align: right;
@@ -609,6 +564,22 @@ const drucken = () => {
   font-size: 1.25rem;
   line-height: 1;
   padding: 0 0.5rem;
+}
+.laccico-haendlerliste-teil {
+  margin-top: 1rem;
+  border: 0;
+  padding: 0;
+}
+.laccico-haendlerliste-teil legend {
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+.laccico-haendlerliste-teil label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 32px;
+  cursor: pointer;
 }
 .laccico-haendlerliste-notiz {
   display: block;
@@ -685,9 +656,6 @@ const drucken = () => {
   }
   .laccico-haendlerliste-tabelle tbody td:nth-child(6) {
     grid-area: weg;
-  }
-  .laccico-haendlerliste-bestand {
-    white-space: normal;
   }
   /* × groß genug zum Tippen und mit Abstand zum Rand */
   .laccico-haendlerliste-weg {
