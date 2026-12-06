@@ -162,10 +162,11 @@
     </nav>
 
     <!-- LACCICO: Seitenmenü (Handy/Tablet) immer da; geschlossen unsichtbar, geöffnet nur über den Menüknopf, der ab @lg ausgeblendet ist -->
-    <div v-if="isOpen" class="fixed z-drawer-backdrop inset-0 bg-neutral-500 bg-opacity-50" />
+    <div v-if="seitenmenueOffen" class="fixed z-drawer-backdrop inset-0 bg-neutral-500 bg-opacity-50" />
     <SfDrawer
       ref="drawerReference"
-      v-model="isOpen"
+      :model-value="seitenmenueOffen"
+      @update:model-value="seitenmenueSetzen"
       placement="left"
       class="right-12 max-w-96 bg-white overflow-y-auto z-drawer laccico-hauptmenue"
     >
@@ -330,8 +331,18 @@ const categoryButtonClasses =
   'inline-flex items-center justify-center gap-2 font-medium text-base rounded-md py-2 px-4 group mr-2 nav-hover-bg active:!bg-neutral-300';
 let removeHook: () => void;
 
+// LACCICO (Fehler 06.12.2026): isOpen schaltet auch das Desktop-Aufklappmenü (Hover). Seit das Seitenmenü immer
+// eingebaut ist, öffnete der Hover am Desktop zusätzlich Seitenmenü + Schleier → mouseleave → zu → Flackern.
+// Seitenmenü nur unter @lg; geschlossen beim ersten Bild, also kein Seitensprung (CLS) durch die Breitenprüfung.
+const seitenmenueOffen = computed(() => isOpen.value && viewport.isLessThan('lg'));
+const seitenmenueSetzen = (offen: boolean) => {
+  if (!offen) {
+    close();
+  }
+};
+
 const trapFocusOptions = {
-  activeState: isOpen,
+  activeState: seitenmenueOffen,
   arrowKeysUpDown: false,
   initialFocus: false,
 } as const;
