@@ -1,4 +1,5 @@
-const DEFAULT_ITEMS_PER_PAGE = 50;
+// LACCICO: 20 Artikel je Seite wie Ceres (N 07.12.2026: Ladezeit, gleiche Seitenaufteilung wie die von Google erfassten Ceres-Seiten)
+const DEFAULT_ITEMS_PER_PAGE = 20;
 const DEFAULT_FEEDBACK_ITEMS_PER_PAGE = 10;
 const DEFAULT_PAGE = 1;
 const DEFAULT_FEEDBACK_PAGE = 1;

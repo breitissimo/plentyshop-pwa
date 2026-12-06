@@ -56,7 +56,9 @@ const facetsFromURL = getFacetsFromURL();
 const selectedValue =
   facetsFromURL.itemsPerPage && facetsFromURL.itemsPerPage > Number(lastDisabledValue)
     ? lastDisabledValue
-    : facetsFromURL.itemsPerPage?.toString() || lastDisabledValue;
+    : facetsFromURL.itemsPerPage?.toString() ||
+      // LACCICO: ohne Angabe in der Adresse den tatsächlich geladenen Standard (20) zeigen, nicht die größte Stufe
+      (defaults.DEFAULT_ITEMS_PER_PAGE <= Number(lastDisabledValue) ? defaults.DEFAULT_ITEMS_PER_PAGE.toString() : lastDisabledValue);
 
 const selected = ref(selectedValue);
 watch(

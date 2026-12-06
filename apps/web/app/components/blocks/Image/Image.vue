@@ -58,6 +58,30 @@ const hasImage = computed(() => !!props.content?.image);
 // Das Karussell gibt die Ladeart je Folie vor (Folie 2 ff. lazy).
 const istErstesBild = computed(() => (props.index ?? 0) === 0 && (props.slideIndex ?? 0) === 0);
 const ladeArt = computed(() => props.lazyLoading ?? ((props.index ?? 0) < 2 ? 'eager' : 'lazy'));
+
+// LACCICO (Ladezeit 07.12.2026): Das erste Bild der Seite stand in der Messung erst an Stelle 91–175 der Anfragen,
+// hinter den vorab geladenen Programmdateien. Darum ganz oben im <head> ein Vorlade-Hinweis je Bildschirmbreite
+// (Grenzen wie nuxt.config › viewport: md 768, lg 1040, 4xl 1920), damit der Browser das Bild zuerst holt.
+if (istErstesBild.value && ladeArt.value === 'eager') {
+  const bild = props.content?.image;
+  const vorladen = [
+    { href: bild?.mobile, media: '(max-width: 767.98px)' },
+    { href: bild?.tablet, media: '(min-width: 768px) and (max-width: 1039.98px)' },
+    { href: bild?.desktop, media: '(min-width: 1040px) and (max-width: 1919.98px)' },
+    { href: bild?.wideScreen, media: '(min-width: 1920px)' },
+  ].filter((eintrag) => !!eintrag.href);
+  useHead({
+    link: vorladen.map((eintrag) => ({
+      key: `laccico-erstes-bild-${eintrag.media}`,
+      rel: 'preload',
+      as: 'image',
+      href: eintrag.href,
+      media: eintrag.media,
+      fetchpriority: 'high',
+      tagPriority: 'critical',
+    })),
+  });
+}
 const isExternalLink = (link: string | undefined) => !!link && /^(https?:)?\/\//.test(link);
 const linkTarget = computed(() => {
   const target = props.content?.image?.linktarget?.trim();

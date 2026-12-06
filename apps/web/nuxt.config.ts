@@ -90,33 +90,42 @@ export default defineNuxtConfig({
     },
     build: {
       modulePreload: { polyfill: false },
-      rollupOptions: {
+      // LACCICO (Ladezeit 07.12.2026): Die Startseite lud 192 Programmdateien, 147 davon unter 2 KB, und das Startbild
+      // stand erst an Stelle 175 in der Warteschlange. Darum winzige, mehrfach genutzte Module in einer Datei „gemeinsam“
+      // bündeln. Vite 8 baut mit Rolldown; dort ersetzt `codeSplitting` das frühere `manualChunks` (beide zusammen:
+      // manualChunks wird ignoriert), deshalb die bisherigen Plenty-Regeln hier als Gruppen mit höherer Priorität.
+      rolldownOptions: {
         output: {
-          manualChunks(id) {
-            if (id.includes('utils/blocks/blocks-imports')) return 'block-registry';
-            if (/[/\\]blocks[/\\].+[/\\]defaults\.ts$/.test(id)) return 'block-registry';
-
-            /*
-             * Keep Floating UI separate because it is shared by the storefront and Tiptap.
-             * Otherwise Rollup can absorb it into a Tiptap chunk, causing pages to
-             * download the entire editor bundle when e.g. the UtilityBar imports @floating-ui/vue.
-             */
-            const vendorChunks: Record<string, string[]> = {
-              floatingUi: ['@floating-ui/'],
-              tiptapExtensions: [
-                '@tiptap/extension-color',
-                '@tiptap/extension-emoji',
-                '@tiptap/extension-highlight',
-                '@tiptap/extension-placeholder',
-                '@tiptap/extension-text-align',
-                '@tiptap/extension-text-style',
-              ],
-              tiptap: ['@tiptap/'],
-            };
-
-            for (const [chunk, packages] of Object.entries(vendorChunks)) {
-              if (packages.some((pkg) => id.includes(pkg))) return chunk;
-            }
+          codeSplitting: {
+            groups: [
+              {
+                name: 'block-registry',
+                test: (id: string) =>
+                  id.includes('utils/blocks/blocks-imports') || /[/\\]blocks[/\\].+[/\\]defaults\.ts$/.test(id),
+                priority: 40,
+              },
+              /*
+               * Keep Floating UI separate because it is shared by the storefront and Tiptap.
+               * Otherwise it can be absorbed into a Tiptap chunk, causing pages to
+               * download the entire editor bundle when e.g. the UtilityBar imports @floating-ui/vue.
+               */
+              { name: 'floatingUi', test: /@floating-ui[/\\]/, priority: 30 },
+              {
+                name: 'tiptapExtensions',
+                test: /@tiptap[/\\]extension-(color|emoji|highlight|placeholder|text-align|text-style)/,
+                priority: 30,
+              },
+              { name: 'tiptap', test: /@tiptap[/\\]/, priority: 20 },
+              {
+                name: 'gemeinsam',
+                test: (id: string) => !/[/\\](editor|settings)[/\\]/.test(id),
+                // nur Module, die beim ersten Laden ohnehin gebraucht werden; ohne diese Einschränkung zog die Gruppe
+                // am 07.12. den Seiten-Editor mit (1,9 MB für jeden Besucher)
+                tags: ['$initial'],
+                maxModuleSize: 4096,
+                priority: 1,
+              },
+            ],
           },
         },
       },
