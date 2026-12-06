@@ -133,6 +133,8 @@ export default defineNuxtConfig({
     '/_nuxt-plenty/icons/**': { headers: { 'cache-control': `public, max-age=31536000, immutable` } },
     '/_nuxt-plenty/favicon.ico': { headers: { 'cache-control': `public, max-age=86400` } },
     '/_nuxt-plenty/images/**': { headers: { 'cache-control': `max-age=604800` } },
+    // LACCICO: verkleinerte Seitenbilder und Karussell (bilder_optimieren.py), 30 Tage im Browser (N 06.12.2026)
+    '/_nuxt-plenty/laccico/**': { headers: { 'cache-control': `public, max-age=2592000` } },
     '/favicon.ico': { redirect: { to: '/_nuxt-plenty/favicon.ico', statusCode: 301 } },
     // LACCICO: Kategorie 63 ist die Startseite; ihre Adresse leitet dorthin (in der PWA gibt es dort keinen Inhalt)
     '/laccico-finest-waxed-laces': { redirect: { to: '/', statusCode: 301 } },
