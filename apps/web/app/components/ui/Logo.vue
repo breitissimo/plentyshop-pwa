@@ -17,8 +17,8 @@
         ref="logo"
         :src="headerLogo"
         :alt="`${storeName} logo`"
-        :width="imgWidth"
-        :height="imgHeight"
+        :width="istLaccicoLogo ? LACCICO_LOGO_GROESSE.breite : imgWidth"
+        :height="istLaccicoLogo ? LACCICO_LOGO_GROESSE.hoehe : imgHeight"
         class="max-h-[100px] max-w-[200px]"
         preload
       />
@@ -30,7 +30,9 @@
 const runtimeConfig = useRuntimeConfig();
 const { getSetting: getHeaderLogo } = useSiteSettings('headerLogo');
 
-const headerLogo = computed(() => getHeaderLogo());
+// LACCICO: bekanntes Logo-PNG → eigene WebP-Fassung mit fester Größe (modules/laccico › laccicoKopfLogo)
+const headerLogo = computed(() => laccicoKopfLogo(getHeaderLogo()));
+const istLaccicoLogo = computed(() => headerLogo.value === LACCICO_LOGO_WEBP);
 
 const storeName = runtimeConfig.public.storename;
 

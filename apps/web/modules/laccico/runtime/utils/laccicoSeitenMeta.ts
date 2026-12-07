@@ -297,6 +297,16 @@ export const laccicoErsatzBeschreibung = (): string => ERSATZ[sprache()];
 export const LACCICO_LOGO_PNG = 'https://cdn02.plentyone.com/qadol2fdwt1n/frontend/Logo/2026-2-SHOP.png';
 
 /**
+ * Kopf-Logo (Ladezeit 07.12.2026): Das PNG (827 px, 17 KB, ohne Browser-Cache) steht als gespeicherte Editor-Einstellung
+ * in Shop 6 und geht der Vorgabe in modules/laccico vor. Genau diese Adresse wird gegen die eigene WebP-Fassung
+ * (340 px = doppelte Anzeigebreite, 9 KB, 30 Tage Cache) getauscht; jede andere Logo-Adresse bleibt unverändert.
+ * Feste Anzeigegröße 170 × 42, damit der Kopf beim Laden nicht springt.
+ */
+export const LACCICO_LOGO_WEBP = '/_nuxt-plenty/laccico/bilder/LACCICO-Logo-2026-2-340.webp';
+export const LACCICO_LOGO_GROESSE = { breite: '170', hoehe: '42' };
+export const laccicoKopfLogo = (adresse: string): string => (adresse === LACCICO_LOGO_PNG ? LACCICO_LOGO_WEBP : adresse);
+
+/**
  * Vorschaubild beim Teilen (og:image, Livegang-Prüfung 10.5, 04.12.2026): Die Shop-Vorgabe
  * `/_nuxt-plenty/images/logo.svg` gibt es nicht (404), und SVG nehmen Facebook/WhatsApp nicht an.
  * Nur eine absolute Rasterbild-Adresse aus den Shop-Einstellungen wird übernommen, sonst das LACCICO-Logo.

@@ -43,7 +43,7 @@
 </template>
 
 <script setup lang="ts">
-import type { ImageProps, BreakpointEntry } from './types';
+import type { ImageProps, ImageContent, BreakpointEntry } from './types';
 
 const viewport = useViewport();
 const NuxtLink = resolveComponent('NuxtLink');
@@ -58,6 +58,13 @@ const hasImage = computed(() => !!props.content?.image);
 // Das Karussell gibt die Ladeart je Folie vor (Folie 2 ff. lazy).
 const istErstesBild = computed(() => (props.index ?? 0) === 0 && (props.slideIndex ?? 0) === 0);
 const ladeArt = computed(() => props.lazyLoading ?? ((props.index ?? 0) < 2 ? 'eager' : 'lazy'));
+// LACCICO (Ladezeit 07.12.2026): Bilder in Spalten (Kacheln wie „Schnürsenkel für Sneaker“) sind am Rechner nur etwa
+// 755 px breit; dort die Tablet-Fassung (1024 px) statt der Rechner-Fassung (bis 1600 px) laden, spart rund 40 %.
+// Alle Spalten-Bilder liegen in Rastern mit 2–4 Spalten. Karussell-Folien (slideIndex gesetzt) sind volle Breite und bleiben groß.
+const depth = getBlockDepth(props.meta.uuid);
+const inSpalte = depth > 0 && props.slideIndex === undefined;
+const rechnerBild = (bild: ImageContent['image'] | undefined, gross: string | undefined) =>
+  inSpalte && bild?.tablet ? bild.tablet : gross;
 
 // LACCICO (Ladezeit 07.12.2026): Das erste Bild der Seite stand in der Messung erst an Stelle 91–175 der Anfragen,
 // hinter den vorab geladenen Programmdateien. Darum ganz oben im <head> ein Vorlade-Hinweis je Bildschirmbreite
@@ -67,8 +74,8 @@ if (istErstesBild.value && ladeArt.value === 'eager') {
   const vorladen = [
     { href: bild?.mobile, media: '(max-width: 767.98px)' },
     { href: bild?.tablet, media: '(min-width: 768px) and (max-width: 1039.98px)' },
-    { href: bild?.desktop, media: '(min-width: 1040px) and (max-width: 1919.98px)' },
-    { href: bild?.wideScreen, media: '(min-width: 1920px)' },
+    { href: rechnerBild(bild, bild?.desktop), media: '(min-width: 1040px) and (max-width: 1919.98px)' },
+    { href: rechnerBild(bild, bild?.wideScreen), media: '(min-width: 1920px)' },
   ].filter((eintrag) => !!eintrag.href);
   useHead({
     link: vorladen.map((eintrag) => ({
@@ -109,12 +116,12 @@ const breakpointConfig = computed(() => {
   const configs: Record<string, BreakpointEntry> = {
     '4xl': {
       aspectRatio: image?.aspectRatio || '16 / 9',
-      url: image?.wideScreen,
+      url: rechnerBild(image, image?.wideScreen),
       dimensions: { width: 696, height: 392 },
     },
     lg: {
       aspectRatio: image?.aspectRatio || '16 / 9',
-      url: image?.desktop,
+      url: rechnerBild(image, image?.desktop),
       dimensions: { width: 712, height: 474 },
     },
     md: {
@@ -132,7 +139,6 @@ const breakpointConfig = computed(() => {
   return (configs[viewport.breakpoint.value] ?? configs['fallback']) as BreakpointEntry;
 });
 
-const depth = getBlockDepth(props.meta.uuid);
 const wrapperStyle = computed(() => {
   // LACCICO: in Spalten nur dann feste Höhe, wenn kein festes Seitenverhältnis (z. B. „3 / 4“) gesetzt ist
   const festesVerhaeltnis = props.content?.image?.aspectRatio;

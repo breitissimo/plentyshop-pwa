@@ -32,6 +32,16 @@ export default defineNuxtConfig({
   experimental: {
     asyncContext: true,
   },
+  hooks: {
+    // LACCICO (Ladezeit 07.12.2026): keine <link rel="prefetch"> für Programmteile anderer Seiten. Die Seite feuerte
+    // 69 solcher Anfragen in 5 ms ab, rund 44 lehnte der Server mit 503 ab (Konsolenfehler, Last ohne Nutzen).
+    // Was die aktuelle Seite braucht (modulepreload), bleibt unverändert; andere Seiten laden ihre Teile beim Aufruf.
+    'build:manifest': (manifest) => {
+      for (const eintrag of Object.values(manifest)) {
+        eintrag.prefetch = false;
+      }
+    },
+  },
   appConfig: {
     titleSuffix: process.env.NAME || 'PlentyONE Shop',
     fallbackCurrency: 'GBP',

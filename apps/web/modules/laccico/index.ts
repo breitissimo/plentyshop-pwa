@@ -39,8 +39,8 @@ export default defineNuxtModule({
       secondaryColor: '#5e3b42',
       headerBackgroundColor: '#4e6066',
       iconColor: '#ffffff',
-      // Logo wie Ceres Set 28 (N 19.11.2026: richtige Fassung mit Signet im O; Set 29/30 haben versehentlich die alte 2026-SHOP.png): 827 x 204 px, dort ca. 170 px breit angezeigt (Breite in laccico.css)
-      headerLogo: 'https://cdn02.plentyone.com/qadol2fdwt1n/frontend/Logo/2026-2-SHOP.png',
+      // Logo wie Ceres Set 28 (N 19.11.2026: richtige Fassung mit Signet im O): Original 2026-2-SHOP.png 827 x 204 px; seit 07.12. als WebP 340 px (doppelte Anzeigebreite 170 px, Breite in laccico.css), 9 statt 17 KB, mit Browser-Cache
+      headerLogo: '/_nuxt-plenty/laccico/bilder/LACCICO-Logo-2026-2-340.webp',
       favicon: 'https://cdn02.plentyone.com/qadol2fdwt1n/frontend/Logo/Favicon/LACCICO_Favicon_Korund_16.png',
       metaTitle: 'LACCICO',
       ogTitle: 'LACCICO',

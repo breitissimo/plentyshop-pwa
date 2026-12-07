@@ -39,6 +39,34 @@
   font-display: swap;
 }
 
+/*
+ * Ersatzschrift mit Averta-Maßen (Ladezeit 07.12.2026): Bis Averta geladen ist, zeigt der Browser die Ersatzschrift.
+ * Lief sie anders breit/hoch, sprang der Cookie-Hinweis beim Schriftwechsel (PageSpeed: Layout-Verschiebung 0,108 von 0,112).
+ * Maße im Browser gegen Averta gemessen (Breite eines Mustersatzes in Fließtextgröße, Ober-/Unterlänge): Light = Arial × 1,01,
+ * Semibold/Bold = Arial Bold × 0,978; Oberlänge 97–99 %, Unterlänge 28 % der Schriftgröße.
+ * Liberation Sans hat die Maße von Arial (Linux, auch die PageSpeed-Messung), Roboto steht für Android ohne Arial.
+ */
+@font-face {
+  font-family: 'Averta Ersatz';
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('Helvetica'), local('Roboto');
+  font-weight: 300 400;
+  font-style: normal;
+  size-adjust: 101%;
+  ascent-override: 96%;
+  descent-override: 27.7%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Averta Ersatz';
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('Helvetica Bold'), local('Roboto Bold');
+  font-weight: 500 900;
+  font-style: normal;
+  size-adjust: 97.8%;
+  ascent-override: 100.2%;
+  descent-override: 28.6%;
+  line-gap-override: 0%;
+}
+
 :root {
   --laccico-schwarz: #121212;
   --laccico-creme: #d6d2c8;
@@ -50,7 +78,7 @@
 
 html,
 body {
-  font-family: 'Averta', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif !important;
+  font-family: 'Averta', 'Averta Ersatz', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif !important;
   color: var(--laccico-schwarz);
 }
 
