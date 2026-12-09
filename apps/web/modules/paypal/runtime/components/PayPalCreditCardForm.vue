@@ -113,9 +113,14 @@ onMounted(() => {
             processingOrder.value = true;
             clearCartItems();
             emitPlentyEvent('frontend:orderCreated', order);
-            navigateTo(
-              localePath(`${paths.confirmation}/${orderGetters.getId(order)}/${orderGetters.getAccessKey(order)}`),
+            // LACCICO 09.12.2026 (Testkauf 164803): Der Wechsel innerhalb der Seite bei offenem Kartenfenster ließ die
+            // Bestätigungsseite weiß stehen. Darum die Bestätigung frisch laden; 1 s Vorlauf, damit GA4/Ads den Kauf noch senden.
+            const bestaetigung = localePath(
+              `${paths.confirmation}/${orderGetters.getId(order)}/${orderGetters.getAccessKey(order)}`,
             );
+            setTimeout(() => {
+              window.location.assign(bestaetigung);
+            }, 1000);
           } else {
             emit('on-payed');
           }
