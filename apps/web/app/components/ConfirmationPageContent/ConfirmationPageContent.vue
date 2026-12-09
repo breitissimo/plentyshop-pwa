@@ -61,12 +61,12 @@
           :order="order"
         />
         <OrderAgainButton v-if="isAuthorized" :order="order" />
+        <!-- LACCICO 09.12.2026 (N): „Einkauf fortsetzen“ in der rechten Spalte unter den anderen Knöpfen, gleich breit -->
+        <UiButton :tag="NuxtLink" :href="localePath(paths.home)" class="mt-4 mb-8 w-full" variant="secondary">
+          {{ t('common.actions.continueShopping') }}
+        </UiButton>
       </div>
     </div>
-
-    <UiButton :tag="NuxtLink" :href="localePath(paths.home)" class="@max-md:w-full mt-6 mb-8" variant="secondary">
-      {{ t('common.actions.continueShopping') }}
-    </UiButton>
   </div>
 
   <UiModal
