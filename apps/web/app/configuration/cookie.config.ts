@@ -17,7 +17,7 @@ export default {
           Provider: 'CookieBar.essentials.cookies.payPal.provider',
           Status: 'CookieBar.essentials.cookies.payPal.status',
           PrivacyPolicy: '/PrivacyPolicy',
-          Lifespan: 'Session',
+          Lifespan: 'CookieBar.lifespan.session',
           accepted: true,
         },
         {
@@ -25,7 +25,7 @@ export default {
           Provider: 'CookieBar.essentials.cookies.plentyId.provider',
           Status: 'CookieBar.essentials.cookies.plentyId.status',
           PrivacyPolicy: '/PrivacyPolicy',
-          Lifespan: 'Session',
+          Lifespan: 'CookieBar.lifespan.session',
           accepted: true,
         },
         {
@@ -33,7 +33,7 @@ export default {
           Provider: 'CookieBar.essentials.cookies.consentCookie.provider',
           Status: 'CookieBar.essentials.cookies.consentCookie.status',
           PrivacyPolicy: '/PrivacyPolicy',
-          Lifespan: '100 days',
+          Lifespan: 'CookieBar.lifespan.days100',
           accepted: true,
         },
         {
@@ -41,7 +41,7 @@ export default {
           Provider: 'CookieBar.essentials.cookies.cloudflareTurnstile.provider',
           Status: 'CookieBar.essentials.cookies.cloudflareTurnstile.status',
           PrivacyPolicy: '/PrivacyPolicy',
-          Lifespan: '100 days',
+          Lifespan: 'CookieBar.lifespan.days100',
           accepted: true,
         },
       ],

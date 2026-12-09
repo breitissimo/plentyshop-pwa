@@ -1,40 +1,68 @@
 <template>
-  <div
-    v-if="visible"
-    class="@max-sm:flex @max-sm:flex-col @max-sm:justify-between z-cookiebar w-full @xl:w-3/5 shadow-2xl p-3 bg-white rounded overflow-auto fixed @xl:right-2 bottom-0 @max-md:bottom-[3.9rem] end-0 @sm:top-auto"
+  <!-- LACCICO 09.12. (N): erst das Bild, die Leiste fliegt bei der ersten Bewegung von rechts herein; kompakte Karte -->
+  <Transition
+    enter-active-class="transition-transform duration-700 ease-out motion-reduce:transition-none"
+    enter-from-class="translate-x-[100vw]"
   >
-    <div v-if="!furtherSettingsOn">
-      <!-- cookie info -->
-      <div class="text-center font-medium">
-        {{ t(cookieJson?.barTitle) }}
+    <div
+      v-if="visible && bereit && !weggeklickt"
+      ref="leiste"
+      class="z-cookiebar fixed inset-x-2 bottom-[4.4rem] @md:inset-x-0 @md:mx-auto @md:bottom-6 @md:w-full @md:max-w-md max-h-[85vh] overflow-auto p-4 @md:p-5 bg-white rounded-lg border border-neutral-200 shadow-2xl"
+      data-testid="cookie-bar"
+    >
+      <!-- LACCICO: Schließen ohne Auswahl (X oder Klick daneben) = keine Einwilligung, nur Essenzielles -->
+      <button
+        type="button"
+        class="absolute top-2 right-2 p-2 rounded-full text-neutral-500 hover:text-neutral-900 hover:bg-neutral-100"
+        :aria-label="t('CookieBar.close')"
+        :title="t('CookieBar.close')"
+        data-testid="cookie-bar-close"
+        @click="wegklicken"
+      >
+        <SfIconClose size="sm" />
+      </button>
+      <div v-if="!furtherSettingsOn">
+        <!-- cookie info -->
+        <div class="font-semibold text-base @md:text-lg mb-1 pr-8">
+          {{ t(cookieJson?.barTitle) }}
+        </div>
+        <!-- LACCICO (N 09.12.): überall fester Schnitt nach „Daten …“, der Rest hinter „Mehr Informationen“ -->
+        <div v-if="!textOffen" class="text-sm leading-snug text-neutral-600">
+          {{ t('CookieBar.about.short') }}
+        </div>
+        <div class="text-sm leading-snug text-neutral-600" :class="{ hidden: !textOffen }">
+          <i18n-t v-if="cookieJson.barDescription" :keypath="cookieJson.barDescription" scope="global">
+            <template #legal
+              ><UiLink :tag="NuxtLink" :to="legalDisclosure">{{ t('CookieBar.legalDisclosure') }}</UiLink></template
+            >
+            <template #policy
+              ><UiLink :tag="NuxtLink" :to="privacyPolicy">{{ t('CookieBar.privacyPolicy') }}</UiLink></template
+            >
+          </i18n-t>
+        </div>
+        <UiLink tag="button" class="text-sm" @click="textOffen = !textOffen">
+          {{ textOffen ? t('CookieBar.Show less') : t('CookieBar.More information') }}
+        </UiLink>
+        <!-- checkboxes + further settings in one row -->
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-2 mt-3 text-sm">
+          <template v-for="(cookieGroup, index) in cookieGroups" :key="index">
+            <div v-if="cookieGroup?.cookies?.length" class="flex items-center space-x-2">
+              <SfCheckbox
+                :id="cookieGroup.name"
+                v-model="cookieGroup.accepted"
+                :disabled="index === defaults.ESSENTIAL_COOKIES_INDEX"
+                @update:model-value="triggerGroupConsent(cookieGroup)"
+              />
+              <label :for="cookieGroup.name" class="text-gray-800 cursor-pointer peer-disabled:text-disabled-900">
+                {{ t(cookieGroup.name) }}
+              </label>
+            </div>
+          </template>
+          <UiLink tag="button" class="ml-auto" @click="furtherSettingsOn = true">
+            {{ t('CookieBar.Further Settings') }}
+          </UiLink>
+        </div>
       </div>
-      <div class="max-h-[35vh] leading-relaxed overflow-y-auto">
-        <i18n-t v-if="cookieJson.barDescription" :keypath="cookieJson.barDescription" scope="global">
-          <template #legal
-            ><UiLink :tag="NuxtLink" :to="legalDisclosure">{{ t('CookieBar.legalDisclosure') }}</UiLink></template
-          >
-          <template #policy
-            ><UiLink :tag="NuxtLink" :to="privacyPolicy">{{ t('CookieBar.privacyPolicy') }}</UiLink></template
-          >
-        </i18n-t>
-      </div>
-      <!-- checkboxes -->
-      <div v-if="cookieGroups" class="flex flex-wrap gap-4 @sm:grid @sm:grid-cols-4 mt-2">
-        <template v-for="(cookieGroup, index) in cookieGroups" :key="index">
-          <div v-if="cookieGroup?.cookies?.length" class="flex items-center space-x-2">
-            <SfCheckbox
-              :id="cookieGroup.name"
-              v-model="cookieGroup.accepted"
-              :disabled="index === defaults.ESSENTIAL_COOKIES_INDEX"
-              @update:model-value="triggerGroupConsent(cookieGroup)"
-            />
-            <label :for="cookieGroup.name" class="text-gray-800 cursor-pointer peer-disabled:text-disabled-900">
-              {{ t(cookieGroup.name) }}
-            </label>
-          </div>
-        </template>
-      </div>
-    </div>
 
     <div v-else class="mt-2 max-h-[50vh] overflow-y-auto">
       <template v-for="(cookieGroup, groupIndex) in cookieGroups" :key="groupIndex">
@@ -112,14 +140,14 @@
     </div>
 
     <!-- Actions -->
-    <div class="my-5 text-center">
-      <UiLink tag="button" class="text-base" @click="furtherSettingsOn = !furtherSettingsOn">
-        {{ furtherSettingsOn ? t('CookieBar.Back') : t('CookieBar.Further Settings') }}
+    <div v-if="furtherSettingsOn" class="my-3 text-center">
+      <UiLink tag="button" class="text-sm" @click="furtherSettingsOn = false">
+        {{ t('CookieBar.Back') }}
       </UiLink>
     </div>
-    <div class="flex flex-col gap-4 @sm:flex-row">
+    <div class="grid grid-cols-2 gap-2 mt-4">
       <UiButton
-        class="w-full h-10 @md:h-12"
+        class="w-full h-10 whitespace-nowrap"
         :aria-disabled="false"
         type="button"
         :aria-label="t('CookieBar.Accept All')"
@@ -129,7 +157,7 @@
         {{ t('CookieBar.Accept All') }}
       </UiButton>
       <UiButton
-        class="w-full h-10 @md:h-12"
+        class="w-full h-10 whitespace-nowrap"
         :aria-disabled="false"
         type="button"
         :aria-label="t('CookieBar.Reject All')"
@@ -139,7 +167,7 @@
       </UiButton>
       <UiButton
         variant="secondary"
-        class="w-full h-10 @md:h-12"
+        class="w-full h-10 whitespace-nowrap col-span-2"
         :aria-disabled="false"
         type="button"
         :aria-label="t('CookieBar.Accept Selection')"
@@ -148,11 +176,12 @@
         {{ t('CookieBar.Accept Selection') }}
       </UiButton>
     </div>
-  </div>
+    </div>
+  </Transition>
 
   <!-- Button to Open Cookie Tab -->
   <div
-    v-if="!visible"
+    v-if="!visible || weggeklickt"
     class="z-cookiebar h-auto w-12 fixed bottom-[4.3rem] @md:bottom-2 left-2 @xl:left-auto @xl:right-2"
   >
     <SfTooltip :label="t('CookieBar.Cookie Settings')" placement="left">
@@ -161,7 +190,7 @@
         class="!px-3 bg-white"
         :aria-label="t('CookieBar.Cookie Settings')"
         data-testid="cookie-bar-open-btn"
-        @click="changeVisibilityState"
+        @click="oeffnen"
       >
         <SfIconBase viewBox="0 0 24 24" size="base" class="fill-none">
           <path
@@ -178,7 +207,7 @@
 </template>
 
 <script setup lang="ts">
-import { SfCheckbox, SfIconBase, SfTooltip } from '@storefront-ui/vue';
+import { SfCheckbox, SfIconBase, SfIconClose, SfTooltip } from '@storefront-ui/vue';
 import type { Cookie, CookieGroup } from '@plentymarkets/shop-core';
 const {
   cookieGroups,
@@ -191,6 +220,63 @@ const {
 const NuxtLink = resolveComponent('NuxtLink');
 const localePath = useLocalizedPath();
 const furtherSettingsOn = ref(false);
+const textOffen = ref(false);
+
+/**
+ * LACCICO: Die Leiste erscheint erst nach der ersten Bewegung des Besuchers
+ * (Scrollen, Tippen, Klicken, Taste), damit er zuerst das Bild sieht.
+ * Bis zur Zustimmung lädt nichts Zustimmungspflichtiges, daran ändert das nichts.
+ */
+const bereit = ref(false);
+const BEWEGUNGEN = ['scroll', 'pointerdown', 'touchstart', 'keydown', 'wheel'] as const;
+
+/**
+ * LACCICO: Schließen ohne Auswahl (X, Klick oder Tippen daneben). Es wird nichts eingewilligt,
+ * nur Essenzielles läuft; die Seite bleibt voll nutzbar. Gilt für diese Sitzung (sessionStorage),
+ * danach erscheint die Leiste wieder. Über den runden Cookie-Knopf jederzeit wieder zu öffnen.
+ */
+const WEGGEKLICKT_SCHLUESSEL = 'laccico-cookieleiste-zu';
+const weggeklickt = ref(false);
+const leiste = ref<HTMLElement | null>(null);
+
+const klickDaneben = (ereignis: MouseEvent) => {
+  if (leiste.value && !leiste.value.contains(ereignis.target as Node)) {
+    wegklicken();
+  }
+};
+const wegklicken = () => {
+  weggeklickt.value = true;
+  sessionStorage.setItem(WEGGEKLICKT_SCHLUESSEL, '1');
+  document.removeEventListener('click', klickDaneben, true);
+};
+const oeffnen = () => {
+  if (weggeklickt.value) {
+    weggeklickt.value = false;
+    sessionStorage.removeItem(WEGGEKLICKT_SCHLUESSEL);
+    setTimeout(() => document.addEventListener('click', klickDaneben, true), 0);
+    return;
+  }
+  changeVisibilityState();
+};
+
+const zeigen = () => {
+  bereit.value = true;
+  BEWEGUNGEN.forEach((ereignis) => window.removeEventListener(ereignis, zeigen));
+  // Erst nach dem Hereinfliegen auf Klicks daneben achten, sonst schließt der erste Tipp die Leiste gleich wieder.
+  setTimeout(() => {
+    if (visible.value && !weggeklickt.value) {
+      document.addEventListener('click', klickDaneben, true);
+    }
+  }, 600);
+};
+onMounted(() => {
+  weggeklickt.value = sessionStorage.getItem(WEGGEKLICKT_SCHLUESSEL) === '1';
+  BEWEGUNGEN.forEach((ereignis) => window.addEventListener(ereignis, zeigen, { passive: true }));
+});
+onBeforeUnmount(() => {
+  BEWEGUNGEN.forEach((ereignis) => window.removeEventListener(ereignis, zeigen));
+  document.removeEventListener('click', klickDaneben, true);
+});
 
 const privacyPolicy = computed(() => localePath('privacy-policy'));
 const legalDisclosure = computed(() => localePath('legal-disclosure'));

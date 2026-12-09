@@ -497,12 +497,29 @@
   },
   "CookieBar": {
     "about": {
+      "short": "We use cookies and similar technologies on our website and process personal data …",
       "description": "We use cookies and similar technologies on our website and process personal data of visitors to our website (e.g. IP address), e.g. to personalise content, to integrate media from third-party providers or to analyse access to our website. Data processing only takes place when cookies are set. We share this data with third parties that we name in the settings. Data processing may be carried out with consent or on the basis of a legitimate interest. Consent can be given or refused. There is a right not to consent and to change or withdraw consent at a later date. Please note our {legal} and additional information regarding the use of personal data in our {policy}.",
       "label": "We value your privacy"
     },
     "Accept All": "Accept All",
     "Accept Selection": "Accept Selection",
+    "laccicoGoogleAds": {
+      "name": "Google Ads",
+      "provider": "Google Ireland Limited",
+      "status": "Measures whether a visit from a Google ad leads to a purchase and enables ads for visitors of our shop (remarketing).",
+      "lifespan": "90 days"
+    },
+    "lifespan": {
+      "session": "Until the browser is closed",
+      "days100": "100 days"
+    },
+    "laccicoGoogleAnalytics": {
+      "provider": "Google Ireland Limited",
+      "status": "Shows us how visitors use the shop (e.g. pages viewed, purchases) so that we can improve it.",
+      "lifespan": "2 years"
+    },
     "Back": "Back",
+    "close": "Close without choosing (essential cookies only)",
     "Cookie Settings": "Cookie Settings",
     "group": {
       "externalMedia": "External Media",

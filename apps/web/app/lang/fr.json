@@ -492,12 +492,29 @@
   },
   "CookieBar": {
     "about": {
+      "short": "Nous utilisons des cookies et des technologies similaires sur notre site et traitons des données personnelles …",
       "description": "Nous utilisons des cookies et des technologies similaires sur notre site et traitons des données personnelles des visiteurs (par ex. l’adresse IP), notamment pour personnaliser les contenus, intégrer des médias de tiers ou analyser les accès à notre site. Le traitement des données n’a lieu que lorsque des cookies sont placés. Nous partageons ces données avec des tiers que nous nommons dans les paramètres. Le traitement peut reposer sur votre consentement ou sur un intérêt légitime. Le consentement peut être donné ou refusé. Vous avez le droit de ne pas consentir et de modifier ou retirer votre consentement ultérieurement. Veuillez consulter nos {legal} ainsi que d’autres informations sur l’utilisation de données personnelles dans notre {policy}.",
       "label": "Nous respectons votre vie privée"
     },
     "Accept All": "Tout accepter",
     "Accept Selection": "Accepter la sélection",
+    "laccicoGoogleAds": {
+      "name": "Google Ads",
+      "provider": "Google Ireland Limited",
+      "status": "Mesure si une visite issue d’une annonce Google aboutit à un achat et permet de diffuser des annonces aux visiteurs de notre boutique (remarketing).",
+      "lifespan": "90 jours"
+    },
+    "lifespan": {
+      "session": "Jusqu’à la fermeture du navigateur",
+      "days100": "100 jours"
+    },
+    "laccicoGoogleAnalytics": {
+      "provider": "Google Ireland Limited",
+      "status": "Nous montre comment les visiteurs utilisent la boutique (par ex. pages consultées, achats) afin de l’améliorer.",
+      "lifespan": "2 ans"
+    },
     "Back": "Retour",
+    "close": "Fermer sans choisir (cookies essentiels uniquement)",
     "Cookie Settings": "Paramètres des cookies",
     "group": {
       "externalMedia": "Médias externes",

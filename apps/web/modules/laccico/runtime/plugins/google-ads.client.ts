@@ -11,7 +11,10 @@ const KAUF_LABEL = 'mJLaCOD6t7oBEPbg6tED';
 export default defineNuxtPlugin({
   parallel: true,
   setup() {
-    const { consent } = useCookieConsent('CookieBar.moduleGoogleAnalytics.googleAnalytics');
+    // Ads nur, wenn Google Ads und Google Analytics erlaubt sind (eigener Eintrag in der Cookie-Leiste seit 09.12.)
+    const { consent: analyseErlaubt } = useCookieConsent('CookieBar.moduleGoogleAnalytics.googleAnalytics');
+    const { consent: adsErlaubt } = useCookieConsent('CookieBar.laccicoGoogleAds.name');
+    const consent = computed(() => Boolean(analyseErlaubt.value && adsErlaubt.value));
     const gtag = (...args: unknown[]) => {
       (window as unknown as { dataLayer: unknown[] }).dataLayer ||= [];
       (window as unknown as { dataLayer: unknown[] }).dataLayer.push(args as never);

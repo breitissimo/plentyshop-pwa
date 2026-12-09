@@ -497,12 +497,29 @@
   },
   "CookieBar": {
     "about": {
-      "description": "Wir verwenden Cookies und ähnliche Technologien auf unserer Website und verarbeiten personenbezogene Daten von Besucher:innen unserer Webseite (z.B. IP-Adresse), um z.B. Inhalte zu personalisieren, Medien von Drittanbietern einzubinden oder Zugriffe auf unsere Website zu analysieren. Die Datenverarbeitung erfolgt erst durch gesetzte Cookies. Wir teilen diese Daten mit Dritten, die wir in den Einstellungen benennen. Die Datenverarbeitung kann mit Einwilligung oder aufgrund eines berechtigten Interesses erfolgen. Die Zustimmung kann erteilt oder abgelehnt werden. Es besteht das Recht, nicht einzuwilligen und die Einwilligung zu einem späteren Zeitpunkt zu ändern oder zu widerrufen. Beachten Sie unser {legal} und weitere Hinweise zur Verwendung personenbezogener Daten in unserer {policy}.",
+      "short": "Wir verwenden Cookies und ähnliche Technologien auf unserer Website und verarbeiten personenbezogene Daten …",
+      "description": "Wir verwenden Cookies und ähnliche Technologien auf unserer Website und verarbeiten personenbezogene Daten der Besucher unserer Website (z. B. IP-Adresse), um z. B. Inhalte zu personalisieren, Medien von Drittanbietern einzubinden oder Zugriffe auf unsere Website zu analysieren. Die Datenverarbeitung erfolgt erst durch gesetzte Cookies. Wir teilen diese Daten mit Dritten, die wir in den Einstellungen nennen. Die Datenverarbeitung kann mit Einwilligung oder aufgrund eines berechtigten Interesses erfolgen. Sie können die Einwilligung erteilen oder ablehnen. Sie haben das Recht, nicht einzuwilligen und Ihre Einwilligung später zu ändern oder zu widerrufen. Beachten Sie unser {legal} und weitere Hinweise zur Verwendung personenbezogener Daten in unserer {policy}.",
       "label": "Ihre Privatsphäre ist uns wichtig"
     },
     "Accept All": "Alles akzeptieren",
     "Accept Selection": "Auswahl akzeptieren",
+    "laccicoGoogleAds": {
+      "name": "Google Ads",
+      "provider": "Google Ireland Limited",
+      "status": "Misst, ob ein Besuch über eine Google-Anzeige zu einem Kauf führt, und ermöglicht Werbung für Besucher unseres Shops (Remarketing).",
+      "lifespan": "90 Tage"
+    },
+    "lifespan": {
+      "session": "Bis zum Schließen des Browsers",
+      "days100": "100 Tage"
+    },
+    "laccicoGoogleAnalytics": {
+      "provider": "Google Ireland Limited",
+      "status": "Zeigt uns, wie Besucher den Shop nutzen (z. B. aufgerufene Seiten, Käufe), damit wir ihn verbessern können.",
+      "lifespan": "2 Jahre"
+    },
     "Back": "Zurück",
+    "close": "Schließen ohne Auswahl (nur essenzielle Cookies)",
     "Cookie Settings": "Cookie-Einstellungen",
     "group": {
       "externalMedia": "Externe Medien",
@@ -530,18 +547,18 @@
         "plentyId": {
           "name": "plentyID",
           "provider": "PlentyONE GmbH",
-          "status": "Speichert Informationen zur aktuellen Session, z.B. ob der User eingeloggt ist."
+          "status": "Speichert Informationen zur aktuellen Sitzung, z. B. ob der Besucher angemeldet ist."
         }
       },
       "description": "Essenzielle Cookies ermöglichen grundlegende Funktionen und sind für die einwandfreie Funktion der Website erforderlich.",
       "label": "Essenziell"
     },
     "externalMedia": {
-      "description": "Inhalte von Videoplattformen und Social Media Plattformen werden standardmäßig blockiert. Wenn Cookies von externen Medien akzeptiert werden, bedarf der Zugriff auf diese Inhalte keiner manuellen Zustimmung mehr.",
+      "description": "Inhalte von Video- und Social-Media-Plattformen werden standardmäßig blockiert. Wenn Cookies von externen Medien akzeptiert werden, bedarf der Zugriff auf diese Inhalte keiner manuellen Zustimmung mehr.",
       "label": "Externe Medien"
     },
     "functional": {
-      "description": "Diese Cookies ermöglichen, dass die von Nutzern getroffenen Auswahlmöglichkeiten und bevorzugte Einstellungen (z.B. das Deaktivieren der Sprachweiterleitung) gespeichert werden können.",
+      "description": "Diese Cookies speichern die Auswahl und die Einstellungen der Besucher (z. B. das Abschalten der Sprachweiterleitung).",
       "label": "Funktional"
     },
     "Further Settings": "Weitere Einstellungen",
@@ -553,7 +570,7 @@
       "Status": "Status"
     },
     "marketing": {
-      "description": "Marketing-Cookies werden von Drittanbietern und Publishern verwendet, um personalisierte Werbung anzuzeigen. Sie tun dies, indem Sie Besucher über Websites hinweg verfolgen.",
+      "description": "Marketing-Cookies werden von Drittanbietern und Publishern verwendet, um personalisierte Werbung anzuzeigen. Sie tun dies, indem sie Besucher über Websites hinweg verfolgen.",
       "label": "Marketing"
     },
     "More information": "Mehr Informationen",

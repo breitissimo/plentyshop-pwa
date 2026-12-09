@@ -1,9 +1,11 @@
 <template>
-  <div class="flex flex-col items-center" :style="{ width: breite + 'px' }">
+  <div class="flex flex-col items-center" :style="{ width: breite + 'px' }" @mouseleave="serienOffen = false">
     <NuxtLink
       :to="link"
       class="block group/banner focus-visible:outline focus-visible:rounded-md"
       data-testid="laccico-megamenue-banner"
+      @mouseenter="serienOffen = true"
+      @focus="serienOffen = true"
     >
       <div class="w-36 aspect-[4/3] rounded-md overflow-hidden bg-[#f4f2ee]">
         <img
@@ -15,8 +17,16 @@
       </div>
       <span class="mt-2 block w-36 text-center font-medium typography-text-sm">{{ name }}</span>
     </NuxtLink>
-    <!-- Zettel N 04.12.2026: unter dem Banner die Serien dieses Stils, Klick führt direkt in die Linie unter Form & Durchmesser -->
-    <div v-if="serien.length" class="mt-4 flex justify-center gap-3" data-testid="laccico-megamenue-stil-serien">
+    <!-- Zettel N 04.12.2026: unter dem Banner die Serien dieses Stils, Klick führt direkt in die Linie unter Form & Durchmesser.
+         N 09.12.2026: klappen erst auf, wenn man auf das Bannerbild zeigt, und bleiben offen, solange man im Menübild bleibt -->
+    <div
+      v-if="serien.length"
+      class="grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none"
+      :class="serienOffen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'"
+      @focusin="serienOffen = true"
+    >
+    <div class="overflow-hidden">
+    <div class="mt-4 flex justify-center gap-3" data-testid="laccico-megamenue-stil-serien">
       <NuxtLink
         v-for="s in serien"
         :key="s.link"
@@ -34,6 +44,8 @@
         </span>
         <span class="mt-1 block text-center typography-text-xs">{{ s.kuerzel }}</span>
       </NuxtLink>
+    </div>
+    </div>
     </div>
   </div>
 </template>
@@ -54,4 +66,7 @@ const props = withDefaults(defineProps<{ bild: string; name: string; link: strin
 
 /** Gesamtbreite: Banner 144 px oder die Serienzeile (je 96 px, Abstand 12 px), was breiter ist. Nutzt die Navigation zum Mittigstellen. */
 const breite = computed(() => laccicoStilBreite(props.serien.length));
+
+/** Serienbilder aufgeklappt (N 09.12.2026: erst beim Zeigen auf das Bannerbild). */
+const serienOffen = ref(false);
 </script>

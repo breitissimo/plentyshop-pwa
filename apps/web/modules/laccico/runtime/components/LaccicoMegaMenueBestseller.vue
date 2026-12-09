@@ -1,10 +1,15 @@
 <template>
   <!-- Megamenü „Form & Durchmesser“ (Skizze N 22.11.2026): je Linie eine Zeile mit Bestsellern und Bestandstipps, nur Hauptbild und Titel;
        oben die Kategorien des Zweigs, links Zeilenname, rechts „Alle ansehen“ -->
-  <div class="col-span-4 laccico-bestseller" data-testid="laccico-megamenue-bestseller">
+  <div class="col-span-4 laccico-bestseller" data-testid="laccico-megamenue-bestseller" @mouseleave="knoepfeOffen = false">
     <!-- Ein Bild je Serie in einer Zeile wie Farbwelten (Zettel N 25.11.): Fenster kürzer, Name und Kürzel darunter.
          Seit 04.12. (N) eigene Serienbilder; die Knopfleiste oben ist weg, Restposten und 3er Pack stehen als Knöpfe unter den Bildern -->
-    <div class="flex flex-wrap justify-center gap-x-4 gap-y-6 pt-2" data-testid="laccico-megamenue-serien">
+    <div
+      class="flex flex-wrap justify-center gap-x-4 gap-y-6 pt-2"
+      data-testid="laccico-megamenue-serien"
+      @mouseenter="knoepfeOffen = true"
+      @focusin="knoepfeOffen = true"
+    >
       <NuxtLink
         v-for="zeile in zeilen"
         :key="zeile.kategorie"
@@ -28,8 +33,18 @@
         <span v-if="zeile.kuerzel" class="block text-center typography-text-xs text-neutral-500">{{ zeile.kuerzel }}</span>
       </NuxtLink>
     </div>
-    <div v-if="knoepfe.length" class="laccico-bestseller-weitere laccico-bestseller-weitere-unten" data-testid="laccico-megamenue-knoepfe">
-      <NuxtLink v-for="k in knoepfe" :key="k.id" :to="localePath(linkFuer(k))">{{ categoryTreeGetters.getName(k) }}</NuxtLink>
+    <!-- N 09.12.2026: Restposten und 3er Pack klappen erst auf, wenn man auf die Serienbilder zeigt -->
+    <div
+      v-if="knoepfe.length"
+      class="grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none"
+      :class="knoepfeOffen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'"
+      @focusin="knoepfeOffen = true"
+    >
+      <div class="overflow-hidden">
+        <div class="laccico-bestseller-weitere laccico-bestseller-weitere-unten" data-testid="laccico-megamenue-knoepfe">
+          <NuxtLink v-for="k in knoepfe" :key="k.id" :to="localePath(linkFuer(k))">{{ categoryTreeGetters.getName(k) }}</NuxtLink>
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -44,6 +59,9 @@ import { LACCICO_MENUE_KNOEPFE, LACCICO_SERIENBILDER } from '~~/modules/laccico/
 const props = defineProps<{ knoten: CategoryTreeItem; linkFuer: (kategorie: CategoryTreeItem) => string }>();
 
 const localePath = useLocalizedPath();
+
+/** Restposten/3er Pack aufgeklappt (N 09.12.2026: erst beim Zeigen auf die Serienbilder). */
+const knoepfeOffen = ref(false);
 const { locale } = useI18n();
 const menue = menueDatei as LaccicoBestsellerDatei;
 

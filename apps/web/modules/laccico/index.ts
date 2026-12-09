@@ -123,6 +123,7 @@ export default defineNuxtModule({
     addRouteMiddleware({ name: 'laccico-haendler-sperre', path: resolver.resolve('./runtime/middleware/haendler-sperre'), global: true });
 
     addPlugin({ src: resolver.resolve('./runtime/plugins/faq-fenster.client'), mode: 'client' });
+    addPlugin({ src: resolver.resolve('./runtime/plugins/google-ads-cookie.server'), mode: 'server' });
     addPlugin({ src: resolver.resolve('./runtime/plugins/google-ads.client'), mode: 'client' });
     addPlugin({ src: resolver.resolve('./runtime/plugins/filter-knopf.client'), mode: 'client' });
     addPlugin({ src: resolver.resolve('./runtime/plugins/kopf-hoehe.client'), mode: 'client' });
