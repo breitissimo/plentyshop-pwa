@@ -65,7 +65,7 @@ import type { CardFieldsOnApproveData } from '@paypal/paypal-js';
 import { usePayPal } from '../composables/usePayPal';
 import type { PayPalCreditPropsType } from '../types';
 
-const { data: cart, clearCartItems } = useCart();
+const { data: cart, deleteCart } = useCart();
 const { send } = useNotification();
 const { getScript, createTransaction, captureOrder, createPlentyPaymentFromPayPalOrder, createPlentyOrder } =
   usePayPal();
@@ -78,6 +78,25 @@ const currency = computed(() => cartGetters.getCurrency(cart.value) || (useAppCo
 const paypal = await getScript(currency.value);
 const { emit: emitPlentyEvent } = usePlentyEvent();
 const disableCloseButton = computed(() => processingOrder.value || loading.value);
+
+const LACCICO_HINWEIS_ID = 'laccico-zahlung-abschliessen';
+/** Heller Hinweis über der ganzen Seite, bis die Bestätigung geladen ist (außerhalb von Vue, die Seite lädt danach neu). */
+const laccicoHinweisZeigen = () => {
+  if (document.getElementById(LACCICO_HINWEIS_ID)) {
+    return;
+  }
+  const hinweis = document.createElement('div');
+  hinweis.id = LACCICO_HINWEIS_ID;
+  hinweis.setAttribute('role', 'status');
+  hinweis.setAttribute('data-testid', LACCICO_HINWEIS_ID);
+  hinweis.style.cssText =
+    'position:fixed;inset:0;z-index:2147483647;background:rgba(255,255,255,0.97);display:flex;align-items:center;justify-content:center;padding:2rem;text-align:center;font-size:1.125rem;font-weight:500;color:#262626';
+  hinweis.textContent = t('laccicoZahlung.abschliessen');
+  document.body.appendChild(hinweis);
+};
+const laccicoHinweisEntfernen = () => {
+  document.getElementById(LACCICO_HINWEIS_ID)?.remove();
+};
 
 const confirmCancel = () => {
   emit('confirmCancel');
@@ -103,31 +122,42 @@ onMounted(() => {
         return data?.id ?? '';
       },
       async onApprove(data: CardFieldsOnApproveData) {
+        // LACCICO 09.12.2026 (Testkäufe 164803/164804): Nach der Zahlung leerte der Shop den Warenkorb bei offenem
+        // Kartenfenster; das Fenster leerte sich und der Wechsel zur Bestätigung blieb hängen. Jetzt: Hinweis über der
+        // ganzen Seite, Auftrag abschließen, Warenkorb auf dem Server leeren, dann die Bestätigung frisch laden.
+        if (!props.order) {
+          laccicoHinweisZeigen();
+        }
         const order = props.order ?? (await createPlentyOrder());
         if (order?.order?.id) {
           await captureOrder(data.orderID);
           await createPlentyPaymentFromPayPalOrder(data.orderID, order.order.id);
 
           if (!props.order) {
-            emitPlentyEvent('module:clearCart', null);
             processingOrder.value = true;
-            clearCartItems();
             emitPlentyEvent('frontend:orderCreated', order);
-            // LACCICO 09.12.2026 (Testkauf 164803): Der Wechsel innerhalb der Seite bei offenem Kartenfenster ließ die
-            // Bestätigungsseite weiß stehen. Darum die Bestätigung frisch laden; 1 s Vorlauf, damit GA4/Ads den Kauf noch senden.
+            try {
+              await deleteCart();
+            } catch {
+              // Warenkorb leeren ist Komfort; der Auftrag steht bereits
+            }
             const bestaetigung = localePath(
               `${paths.confirmation}/${orderGetters.getId(order)}/${orderGetters.getAccessKey(order)}`,
             );
+            // kurzer Vorlauf, damit GA4/Ads den Kauf noch senden
             setTimeout(() => {
               window.location.assign(bestaetigung);
-            }, 1000);
+            }, 300);
+            return;
           } else {
             emit('on-payed');
           }
         }
+        laccicoHinweisEntfernen();
         loading.value = false;
       },
       async onError() {
+        laccicoHinweisEntfernen();
         await useCartStockReservation().unreserve();
         send({
           type: 'negative',

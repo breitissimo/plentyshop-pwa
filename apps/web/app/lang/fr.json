@@ -1,4 +1,7 @@
 {
+  "laccicoZahlung": {
+    "abschliessen": "Finalisation du paiement, un instant s’il vous plaît …"
+  },
   "notifyMe": {
     "notifyButtonTooltip": "Nous vous prévenons dès que l’article est de nouveau disponible.",
     "notifyButton": "Me prévenir",
