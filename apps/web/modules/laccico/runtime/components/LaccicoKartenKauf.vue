@@ -144,9 +144,9 @@ const { hinzufuegen: aufHaendlerListe } = useLaccicoHaendlerListe();
 const haendlerText = useLaccicoHaendlerTexte();
 
 const TEXTE = {
-  de: { laenge: 'Länge', waehlen: 'Länge', ausverkauft: 'nicht lieferbar', menge: 'Menge', kaufen: 'In den Warenkorb', optionen: 'Optionen anzeigen', danke: 'In den Warenkorb gelegt', schliessen: 'Schließen', mehr: '1 Paar mehr in den Warenkorb', weniger: '1 Paar weniger', imKorb: 'Paar im Warenkorb', erstLaenge: 'Bitte zuerst die Länge wählen' },
-  en: { laenge: 'Length', waehlen: 'Length', ausverkauft: 'unavailable', menge: 'Quantity', kaufen: 'Add to cart', optionen: 'Show options', danke: 'Added to cart', schliessen: 'Close', mehr: 'Add 1 pair to cart', weniger: '1 pair less', imKorb: 'pairs in cart', erstLaenge: 'Please choose the length first' },
-  fr: { laenge: 'Longueur', waehlen: 'Longueur', ausverkauft: 'indisponible', menge: 'Quantité', kaufen: 'Ajouter au panier', optionen: 'Voir les options', danke: 'Ajouté au panier', schliessen: 'Fermer', mehr: 'Ajouter 1 paire au panier', weniger: '1 paire en moins', imKorb: 'paires dans le panier', erstLaenge: 'Veuillez d’abord choisir la longueur' },
+  de: { laenge: 'Länge', waehlen: 'Länge', ausverkauft: 'nicht lieferbar', menge: 'Menge', kaufen: 'In den Warenkorb', optionen: 'Optionen anzeigen', danke: 'In den Warenkorb gelegt', schliessen: 'Schließen', mehr: '1 Paar mehr in den Warenkorb', weniger: '1 Paar weniger', imKorb: 'Paar im Warenkorb', erstLaenge: 'Bitte zuerst die Länge wählen', plusEins: '1 Paar mehr im Warenkorb (jetzt {n})', minusEins: '1 Paar weniger im Warenkorb (jetzt {n})', entfernt: 'Aus dem Warenkorb entfernt' },
+  en: { laenge: 'Length', waehlen: 'Length', ausverkauft: 'unavailable', menge: 'Quantity', kaufen: 'Add to cart', optionen: 'Show options', danke: 'Added to cart', schliessen: 'Close', mehr: 'Add 1 pair to cart', weniger: '1 pair less', imKorb: 'pairs in cart', erstLaenge: 'Please choose the length first', plusEins: '1 more pair in your cart (now {n})', minusEins: '1 pair fewer in your cart (now {n})', entfernt: 'Removed from cart' },
+  fr: { laenge: 'Longueur', waehlen: 'Longueur', ausverkauft: 'indisponible', menge: 'Quantité', kaufen: 'Ajouter au panier', optionen: 'Voir les options', danke: 'Ajouté au panier', schliessen: 'Fermer', mehr: 'Ajouter 1 paire au panier', weniger: '1 paire en moins', imKorb: 'paires dans le panier', erstLaenge: 'Veuillez d’abord choisir la longueur', plusEins: '1 paire de plus dans le panier (maintenant {n})', minusEins: '1 paire de moins dans le panier (maintenant {n})', entfernt: 'Retiré du panier' },
 } as const;
 const vorratText = computed(() => laccicoVorratTexte(locale.value));
 const text = computed(() => TEXTE[(locale.value as keyof typeof TEXTE) in TEXTE ? (locale.value as keyof typeof TEXTE) : 'de']);
@@ -319,6 +319,18 @@ const korbMengeSetzen = async (neu: number) => {
 };
 
 /**
+ * Hinweis nach „+“/„−“ an einer Länge, die schon im Warenkorb liegt (N 11.12.2026: am Handy sah man sonst nichts).
+ * Ohne Änderung (z. B. Höchstmenge erreicht, eigener Hinweis von useCart) kein Hinweis.
+ */
+const meldeKorbMenge = (vorher: number, jetzt: number) => {
+  if (jetzt === vorher) {
+    return;
+  }
+  const vorlage = jetzt < 1 ? text.value.entfernt : jetzt > vorher ? text.value.plusEins : text.value.minusEins;
+  send({ message: vorlage.replace('{n}', String(jetzt)), type: 'positive' });
+};
+
+/**
  * „+“: liegt die Länge noch nicht im Warenkorb, kommt die gewählte Menge hinein (zu wenig Bestand: Vorrat-Hinweis),
  * sonst 1 Paar mehr; „−“ nimmt 1 Paar heraus (bei 1 wird die Position gelöscht).
  */
@@ -339,7 +351,9 @@ const schritt = async (richtung: 1 | -1) => {
       }
       return;
     }
-    await korbMengeSetzen(imKorb.value + richtung);
+    const vorher = imKorb.value;
+    await korbMengeSetzen(vorher + richtung);
+    meldeKorbMenge(vorher, imKorb.value);
   } finally {
     sendet.value = false;
   }
