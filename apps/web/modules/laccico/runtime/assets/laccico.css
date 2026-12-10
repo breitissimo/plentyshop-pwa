@@ -1067,3 +1067,10 @@ div:has(> [data-testid='laccico-megamenue-bestseller']) { max-height: calc(100vh
   .laccico-laengenleiste:not(.laccico-laengenleiste-fenster) { display: none !important; }
   .laccico-laengenleiste-fenster { justify-content: flex-start; margin-top: 0; }
 }
+
+/* Seite nie seitlich verschiebbar (N 11.12.2026: am Handy nach Wischen neben den Bildkarussells seitlich verschoben, Ursache
+   im Test nicht nachstellbar). clip statt hidden, damit Kopf und Seitenleiste (position: sticky) weiter haften. */
+html,
+body {
+  overflow-x: clip;
+}
