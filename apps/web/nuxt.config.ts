@@ -322,9 +322,11 @@ export default defineNuxtConfig({
     manifest: {
       name: process.env.NUXT_PUBLIC_OG_TITLE || process.env.OG_TITLE || 'PlentyONE Shop',
       short_name: process.env.NUXT_PUBLIC_OG_TITLE || process.env.OG_TITLE || 'PlentyONE Shop',
-      description: process.env.NUXT_PUBLIC_META_DESCRIPTION || process.env.METADESC || 'PlentyONE Shop',
+      // LACCICO 10.12. (N): Beschreibung fest, Umgebungsvariable lieferte „PlentyONE Shop“
+      description: 'Gewachste Schnürsenkel kaufen – rund und flach',
       theme_color: process.env.NUXT_PUBLIC_PRIMARY_COLOR || '#062633',
       background_color: '#ffffff',
+      lang: 'de',
       display: 'standalone',
       start_url: '/',
       scope: '/',

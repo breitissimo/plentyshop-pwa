@@ -27,22 +27,29 @@ definePageMeta({
   pageType: 'static',
 });
 
-if (error.value) {
+// LACCICO 10.12.: Bei Login-, PLZ- und Namensabfrage erklärt SoftLogin die Lage selbst; Plentys Rohtext
+// („Additional authentication required“, nur englisch) nicht zusätzlich als Hinweis zeigen.
+const SOFT_LOGIN_TYPES = ['login', 'postcode', 'name'];
+const warnIfUnexpected = (value: typeof error.value) => {
+  if (!value) {
+    return;
+  }
+  const authType = value.error?.data?.authType ?? value.error?.data?.type ?? '';
+  if (SOFT_LOGIN_TYPES.includes(authType)) {
+    return;
+  }
   send({
     type: 'warning',
-    message: error.value.error.message,
+    message: value.error.message,
   });
-}
+};
+
+warnIfUnexpected(error.value);
 
 watch(
   () => error.value,
   (value) => {
-    if (value) {
-      send({
-        type: 'warning',
-        message: value.error.message,
-      });
-    }
+    warnIfUnexpected(value);
   },
 );
 
