@@ -116,6 +116,10 @@ export const useStructuredData: useStructuredDataReturn = () => {
     if (reviewAverage.value) {
       const collectedReviews: SchemaReview[] = [];
       reviewGetters.getReviewItems(productReviews.value).forEach((reviewItem) => {
+        // LACCICO: Google verlangt author.name; alte Bewertungen ohne Namen (10 von 103) nicht ins JSON-LD (GSC 11.12.2026)
+        if (!reviewGetters.getReviewAuthor(reviewItem).trim()) {
+          return;
+        }
         collectedReviews.push({
           '@type': 'Review',
           reviewRating: {
@@ -215,7 +219,8 @@ export const useStructuredData: useStructuredDataReturn = () => {
     const manufacturer = productSeoSettingsGetters.getSeoManufacturer(product);
     if (manufacturer !== '') metaObject.manufacturer = { '@type': 'Organization', name: manufacturer };
 
-    const brand = productSeoSettingsGetters.getBrand(product);
+    // LACCICO: Marke fehlt in Shop 6 (GSC 11.12.2026 „Keine globale Kennzeichnung“) → Hersteller als Marke
+    const brand = productSeoSettingsGetters.getBrand(product) || manufacturer;
     if (brand !== '') metaObject.brand = { '@type': 'Brand', name: brand };
 
     const sku = productSeoSettingsGetters.getSku(product);
