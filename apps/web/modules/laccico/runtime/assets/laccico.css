@@ -1074,3 +1074,12 @@ html,
 body {
   overflow-x: clip;
 }
+
+/* Versandkosten-Fenster am Handy (N 11.12.2026): die Seitenblöcke tragen h-full und wurden im bildschirmhohen Fenster
+   je so hoch wie das Fenster (große weiße Lücken). Im Fenster nur so hoch wie ihr Inhalt. */
+[data-testid='laccico-versandkosten-fenster'] .h-full {
+  height: auto;
+}
+[data-testid='laccico-versandkosten-fenster'] .h-full + .h-full {
+  margin-top: 1rem;
+}
