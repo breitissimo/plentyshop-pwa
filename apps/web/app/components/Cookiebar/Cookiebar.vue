@@ -145,16 +145,16 @@
         {{ t('CookieBar.Back') }}
       </UiLink>
     </div>
+    <!-- LACCICO (N 11.12.): Anordnung und Farben wie bisher, aber oben links „Auswahl akzeptieren“, unten breit weiß „Alle akzeptieren“ -->
     <div class="grid grid-cols-2 gap-2 mt-4">
       <UiButton
         class="w-full h-10 whitespace-nowrap"
         :aria-disabled="false"
         type="button"
-        :aria-label="t('CookieBar.Accept All')"
-        data-testid="cookie-bar-accept-all"
-        @click="setAllCookiesState(true)"
+        :aria-label="t('CookieBar.Accept Selection')"
+        @click="setConsent()"
       >
-        {{ t('CookieBar.Accept All') }}
+        {{ t('CookieBar.Accept Selection') }}
       </UiButton>
       <UiButton
         class="w-full h-10 whitespace-nowrap"
@@ -170,10 +170,11 @@
         class="w-full h-10 whitespace-nowrap col-span-2"
         :aria-disabled="false"
         type="button"
-        :aria-label="t('CookieBar.Accept Selection')"
-        @click="setConsent()"
+        :aria-label="t('CookieBar.Accept All')"
+        data-testid="cookie-bar-accept-all"
+        @click="setAllCookiesState(true)"
       >
-        {{ t('CookieBar.Accept Selection') }}
+        {{ t('CookieBar.Accept All') }}
       </UiButton>
     </div>
     </div>
