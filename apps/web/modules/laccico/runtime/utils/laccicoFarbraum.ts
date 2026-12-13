@@ -1,7 +1,7 @@
 /**
  * LACCICO (N 14.12.2026): Farbleiste unter dem Hauptbild der Artikelansicht.
  * Lädt die Farbwelt-Kategorien (wie im Hauptmenü „Farbwelten“) einmal je Besuch und findet die Farbwelt des Artikels.
- * Reihenfolge: zuerst andere Farben derselben Linie, dann die übrigen Artikel der Farbwelt.
+ * Nur andere Farben derselben Serie (Linie) in dieser Farbwelt, nicht alle Serien (N 14.12.2026: „das ist overkill“).
  */
 import type { Product } from '@plentymarkets/shop-api';
 import { productGetters } from '@plentymarkets/shop-api';
@@ -67,7 +67,7 @@ export const useLaccicoFarbraum = () => {
     }
   };
 
-  /** Farbwelt des Artikels und die übrigen Artikel darin; null, wenn der Artikel in keiner Farbwelt steht. */
+  /** Farbwelt des Artikels und die anderen Farben seiner Serie darin; null, wenn es keine gibt. */
   const fuerArtikel = (itemId: string): LaccicoFarbraumTreffer | null => {
     for (const kategorieId of LACCICO_FARBWELTEN) {
       const liste = zustand.value.welten[kategorieId] ?? [];
@@ -75,9 +75,11 @@ export const useLaccicoFarbraum = () => {
       if (!selbst) {
         continue;
       }
-      const andere = liste.filter((e) => e.itemId !== itemId);
-      const gleicheLinie = selbst.linie ? andere.filter((e) => e.linie === selbst.linie) : [];
-      return { kategorieId, eintraege: [...gleicheLinie, ...andere.filter((e) => !gleicheLinie.includes(e))] };
+      const gleicheLinie = selbst.linie ? liste.filter((e) => e.itemId !== itemId && e.linie === selbst.linie) : [];
+      // steht der Artikel in zwei Farbwelten, zählt die erste mit weiteren Farben seiner Serie
+      if (gleicheLinie.length) {
+        return { kategorieId, eintraege: gleicheLinie };
+      }
     }
     return null;
   };
