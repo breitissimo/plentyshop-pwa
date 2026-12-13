@@ -618,7 +618,7 @@ div:has(> [data-testid='laccico-preis-hinweis']) > :first-child { flex-shrink: 0
 .laccico-plaketten { position: absolute; top: 0.5rem; left: 0.5rem; z-index: 5; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
 .laccico-plaketten li { background: #5e3b42; color: #fff; font-size: 0.7rem; font-weight: 600; padding: 2px 8px; border-radius: 3px; }
 
-/* Kachelbild: Pfeile für weitere Bilder (Hover; auf Touchgeräten immer sichtbar), Wischen im Skript */
+/* Kachelbild: Pfeile für weitere Bilder (nur mit Maus beim Hover), Wischen im Skript */
 .laccico-bildpfeil {
   position: absolute; top: 50%; transform: translateY(-50%); z-index: 3;
   width: 2rem; height: 2rem; border-radius: 50%; border: 0; cursor: pointer;
@@ -630,7 +630,7 @@ div:has(> [data-testid='laccico-preis-hinweis']) > :first-child { flex-shrink: 0
 .laccico-bildpfeil-rechts { right: 0.4rem; }
 [data-testid='product-card']:hover .laccico-bildpfeil { opacity: 0.25; } /* Kachelpfeile 25 % Deckkraft (N 27.11.) */
 .laccico-bildpfeil:hover { opacity: 1 !important; }
-@media (hover: none) { .laccico-bildpfeil { opacity: 0.25; } }
+@media (hover: none) { .laccico-bildpfeil { display: none; } } /* mobil keine Pfeile, die Positionsleiste zeigt weitere Bilder (N 13.12.) */
 /* Über den Pfeilen kein Hover-Bild: sonst zeigt der erste Klick dasselbe (zweite) Bild und es sieht aus, als passiere nichts */
 a:has(.laccico-bildpfeil:hover) [data-testid='hover-image-slot'] { opacity: 0 !important; }
 a:has(.laccico-bildpfeil:hover) [data-testid='image-slot'] { opacity: 1 !important; }
