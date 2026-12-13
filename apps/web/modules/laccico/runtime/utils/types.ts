@@ -112,3 +112,18 @@ export type LaccicoVergleichEintrag = {
   /** Merkmal → Wert, aus den Plenty-Tags „Merkmal: Wert“ (Tag ohne Doppelpunkt = Farbe) */
   merkmale: Record<string, string>;
 };
+
+/** Farbleiste unter dem Hauptbild (N 14.12.2026): ein Artikel einer Farbwelt */
+export type LaccicoFarbraumEintrag = {
+  itemId: string;
+  variationId: string;
+  pfad: string;
+  name: string;
+  bild: string;
+  /** Linie aus dem Artikelnamen, z. B. F6-CS; leer, wenn der Name keine nennt */
+  linie: string;
+};
+/** Geladene Farbwelten: Kategorie-ID → Artikel in Anzeigereihenfolge der Kategorie */
+export type LaccicoFarbraumZustand = { geladen: boolean; welten: Record<number, LaccicoFarbraumEintrag[]> };
+/** Ergebnis für einen Artikel: seine Farbwelt und die übrigen Artikel darin */
+export type LaccicoFarbraumTreffer = { kategorieId: number; eintraege: LaccicoFarbraumEintrag[] };
