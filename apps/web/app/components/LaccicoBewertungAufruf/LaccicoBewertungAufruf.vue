@@ -40,7 +40,7 @@ const { locale } = useI18n();
 const localePath = useLocalizedPath();
 
 /** Link „Rezension schreiben“ des Google-Unternehmensprofils von LACCICO; leer = Google-Knopf ausgeblendet. */
-const GOOGLE_BEWERTUNG_LINK = '';
+const GOOGLE_BEWERTUNG_LINK = 'https://g.page/r/CfBN81SSdzTvEBM/review'; // aus dem Unternehmensprofil, geprüft 13.12.2026
 const googleLink = GOOGLE_BEWERTUNG_LINK;
 
 const TEXTE = {
