@@ -27,6 +27,11 @@
           <h2 id="customerReviewsClick" class="font-bold text-lg leading-6 @md:text-2xl">
             {{ props.content.text.title }}
           </h2>
+          <!-- LACCICO (N 13.12.2026, Vorbild Birkenstock): Sterne und Anzahl schon in der Reiterzeile, wenn es Bewertungen gibt -->
+          <span v-if="bewertungAnzahl > 0" class="laccico-reiter-sterne" data-testid="laccico-reiter-sterne">
+            <SfRating size="xs" :half-increment="true" :value="bewertungSchnitt" :max="5" />
+            <span class="laccico-reiter-sterne-zahl">({{ bewertungAnzahl }})</span>
+          </span>
         </template>
 
         <UiReviewStatistics :product="product" />
@@ -84,7 +89,7 @@
 
 <script lang="ts" setup>
 import { productGetters, reviewGetters } from '@plentymarkets/shop-api';
-import { SfLoaderCircular } from '@storefront-ui/vue';
+import { SfLoaderCircular, SfRating } from '@storefront-ui/vue';
 import type { ProductAccordionPropsType } from '~/components/ReviewsAccordion/types';
 import type { CustomerReviewProps } from './types';
 
@@ -110,7 +115,20 @@ const {
   fetchReviews,
   fetchAuthenticatedReviews,
   reviewArea,
+  openReviewModal,
 } = useProductReviews(productId.value, productVariationId.value);
+
+// LACCICO (N 13.12.2026): Link aus Bestellbestätigung/Mail mit #bewerten öffnet die Bewertungen und das Bewertungsfenster
+const BEWERTEN_ANKER = '#bewerten';
+onMounted(async () => {
+  if (route.hash !== BEWERTEN_ANKER) {
+    return;
+  }
+  reviewsOpen.value = true;
+  await nextTick();
+  reviewArea.value?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  openReviewModal(defaults.DEFAULT_REVIEW_MODAL_TYPES.createReview);
+});
 
 watch([productId, productVariationId], async ([newId, newVariationId], [oldId, oldVariationId]) => {
   if ((newId !== oldId || newVariationId !== oldVariationId) && newId > 0) {
@@ -122,6 +140,10 @@ const paginatedProductReviews = computed(() => reviewGetters.getReviewItems(prod
 const authenticatedProductReviews = computed(() => reviewGetters.getReviewItems(productAuthenticatedReviews.value));
 const pagination = computed(() => reviewGetters.getReviewPagination(productReviews.value));
 const currentPage = computed(() => reviewGetters.getCurrentReviewsPage(productReviews.value));
+// LACCICO (N 13.12.2026): Schnitt und Anzahl für die Reiterzeile „Bewertungen“, wie oben in der Kaufbox (PurchaseCard)
+const bewertungZaehler = computed(() => reviewGetters.getReviewCounts(productReviews.value));
+const bewertungAnzahl = computed(() => reviewGetters.getTotalReviews(bewertungZaehler.value) || 0);
+const bewertungSchnitt = computed(() => reviewGetters.getAverageRating(bewertungZaehler.value, 'half') || 0);
 
 const maxVisiblePages = computed(() => (viewport.isGreaterOrEquals('lg') ? 5 : 2));
 

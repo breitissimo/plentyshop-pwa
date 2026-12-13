@@ -54,6 +54,8 @@
           </UiButton>
         </div>
 
+        <!-- LACCICO 13.12.2026 (N): Bitte um Bewertung bei Google und je Artikel -->
+        <LaccicoBewertungAufruf v-if="!orderGetters.isReturn(order)" :order="order" />
         <OrderDocumentsList :order="order" />
 
         <OrderReturnItems

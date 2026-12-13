@@ -418,9 +418,31 @@ main [data-testid='reviews-accordion'] summary,
   background: transparent !important;
   border-radius: 0 !important;
   border-bottom: 1px solid #e5e5e5;
-  padding: 0.75rem 0 !important;
+  padding: 1.1rem 0 !important; /* mehr Platz je Reiter (N 13.12.2026, Vorbild Birkenstock 22 px) */
   color: #121212;
+  gap: 0.75rem;
 }
+@media (min-width: 768px) {
+  :is(main, .laccico-artikelfenster) :is([data-testid='item-text'], [data-testid='technical-data'], [data-testid='item-data']) > summary,
+  :is(main, .laccico-artikelfenster) :is([data-testid='laccico-produktsicherheit'], [data-testid='reviews-accordion']) summary { padding: 1.375rem 0 !important; }
+}
+/* Plus statt Pfeil, offen ein Minus (N 13.12.2026, Vorbild Birkenstock): Pfeil-SVG aus, Zeichen per ::after aus zwei dünnen Linien */
+:is(main, .laccico-artikelfenster) :is([data-testid='item-text'], [data-testid='technical-data'], [data-testid='item-data']) > summary > svg,
+:is(main, .laccico-artikelfenster) :is([data-testid='laccico-produktsicherheit'], [data-testid='reviews-accordion']) summary > svg { display: none; }
+:is(main, .laccico-artikelfenster) :is([data-testid='item-text'], [data-testid='technical-data'], [data-testid='item-data']) > summary::after,
+:is(main, .laccico-artikelfenster) :is([data-testid='laccico-produktsicherheit'], [data-testid='reviews-accordion']) summary::after {
+  content: ''; flex: 0 0 1.25rem; width: 1.25rem; height: 1.25rem; margin-left: auto;
+  background: linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 1.5px 100% no-repeat;
+}
+:is(main, .laccico-artikelfenster) :is([data-testid='item-text'], [data-testid='technical-data'], [data-testid='item-data'])[open] > summary::after,
+:is(main, .laccico-artikelfenster) :is([data-testid='laccico-produktsicherheit'], [data-testid='reviews-accordion']) details[open] > summary::after {
+  background: linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat;
+}
+/* Sterne in der Reiterzeile „Bewertungen“ rechts neben dem Plus */
+.laccico-reiter-sterne { display: inline-flex; align-items: center; gap: 0.35rem; margin-left: auto; color: #121212; font-size: 0.8rem; font-weight: 400; }
+:is(main, .laccico-artikelfenster) [data-testid='reviews-accordion'] summary:has(.laccico-reiter-sterne)::after { margin-left: 0; }
+.laccico-reiter-sterne-zahl { color: #555; }
 main [data-testid='item-text'] > summary h2,
 main [data-testid='technical-data'] > summary h2,
 main [data-testid='reviews-accordion'] summary h2,
@@ -630,7 +652,9 @@ div:has(> [data-testid='laccico-preis-hinweis']) > :first-child { flex-shrink: 0
 .laccico-bildpfeil-rechts { right: 0.4rem; }
 [data-testid='product-card']:hover .laccico-bildpfeil { opacity: 0.25; } /* Kachelpfeile 25 % Deckkraft (N 27.11.) */
 .laccico-bildpfeil:hover { opacity: 1 !important; }
-@media (hover: none) { .laccico-bildpfeil { display: none; } } /* mobil keine Pfeile, die Positionsleiste zeigt weitere Bilder (N 13.12.) */
+/* mobil keine Pfeile, die Positionsleiste zeigt weitere Bilder (N 13.12.); !important, weil ältere entry-CSS-Stände
+   mit der Grundregel display:flex später im Dokument stehen können (in Shop 7 am 13.12. so gesehen) */
+@media (hover: none) { .laccico-bildpfeil { display: none !important; } }
 /* Über den Pfeilen kein Hover-Bild: sonst zeigt der erste Klick dasselbe (zweite) Bild und es sieht aus, als passiere nichts */
 a:has(.laccico-bildpfeil:hover) [data-testid='hover-image-slot'] { opacity: 0 !important; }
 a:has(.laccico-bildpfeil:hover) [data-testid='image-slot'] { opacity: 1 !important; }
@@ -639,6 +663,15 @@ a:has(.laccico-bildpfeil:hover) [data-testid='image-slot'] { opacity: 1 !importa
 .laccico-bildleiste > span { flex: 1 1 0; background: #d2d1d4; transition: background-color 0.2s; }
 .laccico-bildleiste > span.laccico-bildleiste-aktiv { background: #282727; }
 @media (hover: none) { .laccico-bildleiste { display: flex; } }
+
+/* Kategorie unten: „Mehr Artikel laden“ statt Seitenpfeilen, weiß mit korundblauem Rand (N 13.12.2026) */
+.laccico-mehr-laden {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 16rem; padding: 0.7rem 1.5rem;
+  background: #fff; color: var(--laccico-korundblau); border: 2px solid var(--laccico-korundblau); border-radius: 0.375rem;
+  font-weight: 600; text-decoration: none; cursor: pointer; transition: background-color 0.2s, color 0.2s;
+}
+.laccico-mehr-laden:hover { background: var(--laccico-korundblau); color: #fff; }
+.laccico-mehr-laden[aria-busy='true'] { opacity: 0.6; pointer-events: none; }
 
 /* Farbbalken (Titelleiste/Überschriftsleiste aus Ceres): große weiße Überschriften wie dort */
 /* Weiss nur auf dunklen Balken; helle Kaesten (Einleitung #fbfbf9, #f8f9fa) behalten dunkle Schrift (N 21.11.2026) */
@@ -1088,3 +1121,48 @@ body {
 [data-testid='laccico-versandkosten-fenster'] .h-full + .h-full {
   margin-top: 1rem;
 }
+
+/* Vorheriger/Nächster Artikel (N 13.12.2026): dezente schmale Zeile, im Kreis durch die Kategorie */
+.laccico-nachbarn {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: 0.3rem 0; font-size: 0.8125rem; line-height: 1.4; color: #4c595d;
+  border-bottom: 1px solid #eef0f1;
+}
+.laccico-nachbarn-link { color: #4c595d; text-decoration: none; white-space: nowrap; padding: 0.2rem 0; }
+.laccico-nachbarn-link:hover { text-decoration: underline; }
+.laccico-nachbarn-zahl { color: #8a9396; font-variant-numeric: tabular-nums; }
+.laccico-nachbarn-fenster { margin: -0.5rem 3.75rem 0.25rem 1rem; }
+@media (max-width: 767px) { .laccico-nachbarn-fenster { margin-right: 1rem; } }
+
+/* Artikelvergleich (N 13.12.2026): Symbol neben dem Herz, Leiste unten, Fenster mit Tabelle */
+.laccico-vergleich-knopf.gemerkt { color: var(--laccico-korundblau); }
+.laccico-vergleich-knopf.gemerkt svg { stroke-width: 2.6; }
+.laccico-vergleich-knopf.mit-text { gap: 0.4rem; font-size: 0.875rem; padding: 0.25rem 0; }
+.laccico-vergleich-knopf.mit-text.gemerkt .laccico-vergleich-knopf-text { font-weight: 600; }
+.laccico-vergleich-leiste {
+  position: fixed; left: 50%; bottom: 1rem; transform: translateX(-50%); z-index: 60;
+  display: flex; align-items: center; gap: 1rem; padding: 0.5rem 0.75rem;
+  background: #fff; border: 1px solid #d9dddf; border-radius: 0.5rem; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+}
+.laccico-vergleich-leiste-bilder { display: flex; gap: 0.35rem; }
+.laccico-vergleich-leiste-bilder img { width: 2.5rem; height: 2.5rem; object-fit: contain; border: 1px solid #eef0f1; border-radius: 0.25rem; background: #fff; }
+.laccico-vergleich-leeren { font-size: 0.8rem; color: #4c595d; text-decoration: underline; background: none; border: 0; cursor: pointer; white-space: nowrap; }
+/* Handy: über der unteren Navigationsleiste */
+@media (max-width: 1023px) { .laccico-vergleich-leiste { bottom: 4.5rem; max-width: calc(100vw - 1rem); } }
+.laccico-vergleich-fenster { width: min(1100px, calc(100vw - 32px)); max-height: calc(100vh - 32px); border-radius: 0.75rem; }
+@media (max-width: 767px) { .laccico-vergleich-fenster { left: 0; right: 0; width: auto; height: 100%; max-height: 100%; border-radius: 0; } }
+.laccico-vergleich-kopf { display: flex; justify-content: space-between; align-items: center; padding: 1rem 1rem 0.5rem; position: sticky; top: 0; left: 0; background: #fff; z-index: 2; }
+.laccico-vergleich-tabelle-huelle { overflow-x: auto; padding: 0 1rem 1.5rem; }
+.laccico-vergleich-tabelle { width: 100%; border-collapse: collapse; font-size: 0.875rem; table-layout: fixed; min-width: 34rem; }
+.laccico-vergleich-tabelle th, .laccico-vergleich-tabelle td { padding: 0.6rem 0.5rem; border-bottom: 1px solid #eef0f1; text-align: left; vertical-align: top; }
+.laccico-vergleich-tabelle tbody th { width: 9rem; font-weight: 600; color: #4c595d; }
+.laccico-vergleich-ecke { width: 9rem; }
+.laccico-vergleich-artikel { display: flex; flex-direction: column; gap: 0.4rem; color: #121212; text-decoration: none; font-weight: 600; }
+.laccico-vergleich-artikel img { width: 100%; max-width: 9rem; aspect-ratio: 1; object-fit: contain; }
+.laccico-vergleich-artikel:hover span { text-decoration: underline; }
+.laccico-vergleich-entfernen { margin-top: 0.35rem; font-size: 0.75rem; font-weight: 400; color: #4c595d; text-decoration: underline; background: none; border: 0; cursor: pointer; padding: 0; }
+.laccico-vergleich-gleich td { color: #8a9396; }
+/* Kaufzeile im Vergleich: Länge oben, darunter Menge und „+“ nebeneinander (auf der Kachel schwebt das „+“ über dem Bild) */
+.laccico-vergleich-kauf .laccico-kartenkauf { display: grid; grid-template-columns: 1fr auto; gap: 0.4rem; align-items: center; margin: 0; }
+.laccico-vergleich-kauf .laccico-kartenkauf-laenge { grid-column: 1 / -1; }
+.laccico-vergleich-kauf .laccico-plus { position: static; }

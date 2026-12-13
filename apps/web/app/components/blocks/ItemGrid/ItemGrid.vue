@@ -32,8 +32,8 @@
         data-testid="pagination-top"
       />
     </template>
-    <section v-if="products?.length" :class="gridClasses" data-testid="category-grid">
-      <NuxtLazyHydrate v-for="(product, index) in products" :key="productGetters.getVariationId(product)" when-visible>
+    <section v-if="alleProdukte.length" :class="gridClasses" data-testid="category-grid">
+      <NuxtLazyHydrate v-for="(product, index) in alleProdukte" :key="productGetters.getVariationId(product)" when-visible>
         <UiProductCard :product="product" :configuration="content" :index="index" />
       </NuxtLazyHydrate>
     </section>
@@ -48,22 +48,27 @@
         </template>
       </i18n-t>
     </div>
+    <!-- LACCICO (N 13.12.2026): unten statt Seitenpfeilen ein Knopf „Mehr Artikel laden“, der die nächste Seite anhängt.
+         Echter Link auf ?page=n+1, damit Suchmaschinen die Folgeseiten weiter finden; der Klick lädt ohne Seitenwechsel. -->
     <template v-if="content?.paginationPosition === 'bottom' || content?.paginationPosition === 'both'">
-      <UiPagination
-        v-if="totalProducts > 0"
-        :key="`${totalProducts}-${itemsPerPage}`"
-        :current-page="currentPage"
-        :total-items="totalProducts"
-        :page-size="itemsPerPage"
-        :max-visible-pages="maxVisiblePages"
-        data-testid="pagination-bottom"
-      />
+      <div v-if="mehrMoeglich" class="flex justify-center mt-2 mb-6">
+        <a
+          :href="naechsteSeiteHref"
+          class="laccico-mehr-laden"
+          :aria-busy="mehrLaedt"
+          data-testid="laccico-mehr-laden"
+          @click.prevent="mehrLaden"
+        >
+          {{ mehrText }}
+        </a>
+      </div>
     </template>
   </div>
 </template>
 
 <script setup lang="ts">
 import LaccicoVersandkostenLink from '~~/modules/laccico/runtime/components/LaccicoVersandkostenLink.vue';
+import { useLaccicoNachbarn } from '~~/modules/laccico/runtime/utils/laccicoNachbarn';
 import { productGetters } from '@plentymarkets/shop-api';
 import type { ItemGridProps } from '~/components/blocks/ItemGrid/types';
 
@@ -91,6 +96,60 @@ const gridClasses = computed(() =>
     ['gap-4', '@md:gap-6', 'mb-10', '@md:mb-5'],
   ),
 );
+
+// LACCICO (N 13.12.2026): „Mehr Artikel laden“ hängt die Folgeseiten an die Liste an
+const route = useRoute();
+const { locale } = useI18n();
+const MEHR_TEXTE: Record<string, string> = {
+  de: 'Mehr Artikel laden',
+  en: 'Load more products',
+  fr: "Charger plus d'articles",
+};
+const mehrText = computed(() => MEHR_TEXTE[locale.value] ?? MEHR_TEXTE.de);
+const nachgeladen = ref<typeof products.value>([]);
+const geladenBisSeite = ref(currentPage.value);
+const mehrLaedt = ref(false);
+const alleProdukte = computed(() => [...products.value, ...nachgeladen.value]);
+const router = useRouter();
+const naechsteSeiteHref = computed(
+  () => router.resolve({ path: route.path, query: { ...route.query, page: String(geladenBisSeite.value + 1) } }).href,
+);
+const mehrMoeglich = computed(() => geladenBisSeite.value * itemsPerPage.value < totalProducts.value);
+
+/** Lädt die nächste Seite mit denselben Filtern und derselben Sortierung und hängt sie unten an. */
+const mehrLaden = async () => {
+  if (mehrLaedt.value || !mehrMoeglich.value) {
+    return;
+  }
+  mehrLaedt.value = true;
+  try {
+    const antwort = await useSdk().plentysystems.getFacet({ ...getFacetsFromURL(), page: geladenBisSeite.value + 1 });
+    nachgeladen.value = [...nachgeladen.value, ...(antwort.data?.products ?? [])];
+    geladenBisSeite.value += 1;
+  } catch (fehler) {
+    console.error('[LACCICO] Mehr Artikel laden fehlgeschlagen, wechsle zur nächsten Seite', fehler);
+    await navigateTo({ query: { ...route.query, page: String(geladenBisSeite.value + 1) } });
+  } finally {
+    mehrLaedt.value = false;
+  }
+};
+
+// Neue Kategorie, Filter, Sortierung oder Seite: Nachgeladenes verwerfen
+watch(products, () => {
+  nachgeladen.value = [];
+  geladenBisSeite.value = currentPage.value;
+});
+
+// Vorheriger/Nächster Artikel (N 13.12.2026): aus dieser Kategorie mit ihren Filtern und ihrer Sortierung blättern
+const { kategorieMerken } = useLaccicoNachbarn();
+const kategorieFuerNachbarn = () => {
+  const { categoryUrlPath, sort, facets } = getFacetsFromURL();
+  if (categoryUrlPath) {
+    kategorieMerken({ kategoriePfad: categoryUrlPath, sort, facets });
+  }
+};
+onMounted(kategorieFuerNachbarn);
+watch(products, kategorieFuerNachbarn);
 
 watch([currentPage, categoryId], ([newPage, newCategory], [oldPage, oldCategory]) => {
   if (newPage !== oldPage && newCategory === oldCategory) {

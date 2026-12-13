@@ -140,6 +140,8 @@
                     }}
                   </div>
                 </WishlistButton>
+                <!-- LACCICO (N 13.12.2026): Artikel vergleichen -->
+                <LaccicoVergleichKnopf :product="product" mit-text class="ml-4 !mb-2" />
               </div>
             </template>
 
@@ -279,6 +281,7 @@ import {
 } from '~~/modules/laccico/runtime/utils/laccicoKarte';
 import { laccicoVorratPruefen, laccicoVorratTexte } from '~~/modules/laccico/runtime/utils/laccicoVorrat';
 import LaccicoVersandkostenLink from '~~/modules/laccico/runtime/components/LaccicoVersandkostenLink.vue';
+import LaccicoVergleichKnopf from '~~/modules/laccico/runtime/components/LaccicoVergleichKnopf.vue';
 import { productGetters, reviewGetters, productBundleGetters } from '@plentymarkets/shop-api';
 import { SfCounter, SfRating, SfIconShoppingCart, SfLoaderCircular, SfTooltip } from '@storefront-ui/vue';
 import type { PriceCardPadding, PriceCardTextBlockItem, PurchaseCardProps } from '~/components/ui/PurchaseCard/types';

@@ -1,5 +1,9 @@
 <template>
   <NuxtLayout name="default" :breadcrumbs="breadcrumbs">
+    <!-- LACCICO (N 13.12.2026): Vorheriger/Nächster Artikel der Kategorie, im Kreis -->
+    <NarrowContainer class="px-4">
+      <LaccicoArtikelNachbarn :item-id="productId" :ersatz-kategorie="nachbarKategorie" />
+    </NarrowContainer>
     <EditableBlocks :identifier="'0'" :type="'product'" prevent-blocks-request />
     <UiReviewModal />
     <ProductLegalDetailsDrawer v-if="open" :product="product" />
@@ -11,6 +15,7 @@ import type { Product, ApiError } from '@plentymarkets/shop-api';
 import type { WatchStopHandle } from 'vue';
 import { productGetters } from '@plentymarkets/shop-api';
 import type { Locale } from '#i18n';
+import LaccicoArtikelNachbarn from '~~/modules/laccico/runtime/components/LaccicoArtikelNachbarn.vue';
 
 defineI18nRoute({
   locales: process.env.LANGUAGELIST?.split(',') as Locale[],
@@ -33,6 +38,13 @@ const { isAuthorized } = useCustomer();
 const { variationId, itemId } = useProductAttributes();
 const { addLastSeen } = useLastSeen();
 let variationWatchHandler: WatchStopHandle | undefined;
+// LACCICO: Kategorie des Artikels aus den Brotkrumen (vorletzter Eintrag) für Vorheriger/Nächster
+const { getCategoryUrlFromRoute } = useLocalization();
+const nachbarKategorie = computed(() => {
+  const liste = breadcrumbs.value ?? [];
+  const link = liste.length > 1 ? liste[liste.length - 2]?.link : undefined;
+  return link ? getCategoryUrlFromRoute(link) : undefined;
+});
 
 definePageMeta({
   layout: false,
