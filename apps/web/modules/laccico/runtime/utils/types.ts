@@ -105,6 +105,8 @@ export type LaccicoVergleichEintrag = {
   name: string;
   bild: string;
   preis: number;
+  /** belegter Vergleichspreis (Angebot), 0 = keiner */
+  durchgestrichen: number;
   bewertung: number;
   bewertungen: number;
   /** Merkmal → Wert, aus den Plenty-Tags „Merkmal: Wert“ (Tag ohne Doppelpunkt = Farbe) */

@@ -43,7 +43,22 @@
         <tbody>
           <tr>
             <th scope="row">{{ text.preis }}</th>
-            <td v-for="eintrag in vergleich.liste.value" :key="eintrag.itemId" class="font-bold">{{ format(eintrag.preis) }}</td>
+            <td v-for="eintrag in vergleich.liste.value" :key="eintrag.itemId">
+              <span class="font-bold">{{ format(preisFuer(eintrag).preis) }}*</span>
+              <span v-if="preisFuer(eintrag).durchgestrichen" class="ml-2 text-neutral-500 line-through">
+                {{ format(preisFuer(eintrag).durchgestrichen) }}
+              </span>
+              <span v-if="(wahlen[eintrag.itemId]?.menge ?? 1) > 1" class="block text-xs text-neutral-500">
+                {{ text.beiMenge.replace('{n}', String(wahlen[eintrag.itemId]?.menge)) }}
+              </span>
+            </td>
+          </tr>
+          <!-- Kaufen wie auf der Kachel (N 13.12.2026): Länge, Menge, Warenkorb; Preis oben nach Mengenrabatt -->
+          <tr class="laccico-vergleich-kauf">
+            <th scope="row">{{ text.kaufen }}</th>
+            <td v-for="eintrag in vergleich.liste.value" :key="eintrag.itemId">
+              <LaccicoKartenKauf :item-id="eintrag.itemId" :weiter="eintrag.pfad" :offen="true" @wahl="wahlen[eintrag.itemId] = $event" />
+            </td>
           </tr>
           <tr>
             <th scope="row">{{ text.bewertung }}</th>
@@ -69,12 +84,33 @@
 import { SfIconClose, SfRating } from '@storefront-ui/vue';
 import { useLaccicoVergleich } from '../utils/laccicoVergleich';
 import { useLaccicoVergleichTexte } from '../utils/laccicoVergleichTexte';
+import type { LaccicoKartenPreis, LaccicoKartenWahl, LaccicoVergleichEintrag } from '../utils/types';
+import { laccicoEndkundenPreis, laccicoProzent } from '../utils/laccicoKarte';
+import LaccicoKartenKauf from './LaccicoKartenKauf.vue';
 
 const vergleich = useLaccicoVergleich();
 const text = useLaccicoVergleichTexte();
 const { format } = usePriceFormatter();
 
 onMounted(vergleich.laden);
+
+/** Auswahl je Artikel aus der Kaufzeile (Länge, Menge, Preis der Länge) */
+const wahlen = reactive<Record<string, LaccicoKartenWahl>>({});
+const { istHaendler } = useLaccicoHaendler();
+
+/**
+ * Preis je Paar wie auf der Kachel (ProductCard): Endkunden nach Warenwert-Staffel für die gewählte Menge,
+ * Händler den Staffelpreis, den die Kaufzeile für Länge und Menge meldet.
+ */
+const preisFuer = (eintrag: LaccicoVergleichEintrag): LaccicoKartenPreis => {
+  const wahl = wahlen[eintrag.itemId];
+  const preis = wahl?.preis ?? eintrag.preis;
+  const durchgestrichen = wahl?.preis ? (wahl.durchgestrichen ?? 0) : eintrag.durchgestrichen;
+  if (istHaendler.value) {
+    return { preis, durchgestrichen: 0, prozent: 0 };
+  }
+  return laccicoEndkundenPreis({ preis, durchgestrichen, prozent: laccicoProzent(preis, durchgestrichen) }, wahl?.menge ?? 1);
+};
 
 /** Gleiche Werte bei allen Artikeln grau, damit die Unterschiede auffallen. */
 const alleGleich = (merkmal: string) => {

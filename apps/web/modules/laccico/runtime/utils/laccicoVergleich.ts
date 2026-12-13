@@ -9,7 +9,7 @@ import type { LaccicoVergleichEintrag } from './types';
 import { laccicoKartenPreis } from './laccicoKarte';
 
 export const LACCICO_VERGLEICH_HOECHSTENS = 4;
-const SPEICHER = 'laccicoVergleich2'; // 2: Merkmale neu aufgebaut (13.12.2026)
+const SPEICHER = 'laccicoVergleich3'; // 3: mit Vergleichspreis (13.12.2026)
 const MERKMAL_FARBE = 'Farbe';
 const MERKMAL_LAENGENTIPP = 'Längentipp';
 const INTERNE_MERKMALE = new Set(['Modell']);
@@ -105,6 +105,7 @@ export const useLaccicoVergleich = () => {
       name: productGetters.getName(produkt),
       bild: productGetters.getCoverImage(produkt) || '',
       preis: laccicoKartenPreis(produkt).preis,
+      durchgestrichen: laccicoKartenPreis(produkt).durchgestrichen,
       bewertung: Number(productGetters.getAverageRating(produkt, 'half')) || 0,
       bewertungen: Number(productGetters.getTotalReviews(produkt)) || 0,
       merkmale: merkmaleAus(produkt),

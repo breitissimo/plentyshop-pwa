@@ -1162,3 +1162,7 @@ body {
 .laccico-vergleich-artikel:hover span { text-decoration: underline; }
 .laccico-vergleich-entfernen { margin-top: 0.35rem; font-size: 0.75rem; font-weight: 400; color: #4c595d; text-decoration: underline; background: none; border: 0; cursor: pointer; padding: 0; }
 .laccico-vergleich-gleich td { color: #8a9396; }
+/* Kaufzeile im Vergleich: Länge oben, darunter Menge und „+“ nebeneinander (auf der Kachel schwebt das „+“ über dem Bild) */
+.laccico-vergleich-kauf .laccico-kartenkauf { display: grid; grid-template-columns: 1fr auto; gap: 0.4rem; align-items: center; margin: 0; }
+.laccico-vergleich-kauf .laccico-kartenkauf-laenge { grid-column: 1 / -1; }
+.laccico-vergleich-kauf .laccico-plus { position: static; }
