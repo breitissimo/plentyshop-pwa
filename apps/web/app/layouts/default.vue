@@ -16,6 +16,8 @@
       <LaccicoHaendlerListe />
       <!-- LACCICO: Artikelansicht als Fenster über der Kategorie (N 03.12.2026, Vorbild Knuspr) -->
       <LaccicoArtikelFenster />
+      <!-- LACCICO: Artikelvergleich, Leiste unten und Fenster (N 13.12.2026) -->
+      <LaccicoVergleich />
     </ClientOnly>
     <LazyQuickCheckout v-if="isOpen" :product="product" />
   </div>
@@ -25,6 +27,7 @@
 import type { DefaultLayoutProps } from '~/layouts/types';
 import LaccicoHaendlerListe from '~~/modules/laccico/runtime/components/LaccicoHaendlerListe.vue';
 import LaccicoArtikelFenster from '~~/modules/laccico/runtime/components/LaccicoArtikelFenster.vue';
+import LaccicoVergleich from '~~/modules/laccico/runtime/components/LaccicoVergleich.vue';
 
 defineProps<DefaultLayoutProps>();
 

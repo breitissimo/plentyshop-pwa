@@ -179,7 +179,11 @@
               {{ unitContent }} {{ unitName }}
             </div>
             <!-- LACCICO (Zettel N 03.12.2026): Herz zwischen Einheit und Preis, nicht auf der Wunschliste selbst -->
-            <LaccicoKartenHerz v-if="!isFromWishlist" :product="product" />
+            <span class="inline-flex items-center gap-1">
+              <LaccicoKartenHerz v-if="!isFromWishlist" :product="product" />
+              <!-- LACCICO (N 13.12.2026): Artikel vergleichen -->
+              <LaccicoVergleichKnopf :product="product" />
+            </span>
             <span class="flex items-baseline gap-x-3">
               <span class="block font-bold typography-text-sm" data-testid="product-card-vertical-price">
                 <!-- LACCICO: Preis für 1 Paar wie Ceres (laccicoKartenPreis), kein „ab“ -->
@@ -240,6 +244,7 @@ import type { BasketItemOrderParamsProperty, Product, DoAddItemParams } from '@p
 import LaccicoKartenKauf from '~~/modules/laccico/runtime/components/LaccicoKartenKauf.vue';
 import LaccicoPlaketten from '~~/modules/laccico/runtime/components/LaccicoPlaketten.vue';
 import LaccicoKartenHerz from '~~/modules/laccico/runtime/components/LaccicoKartenHerz.vue';
+import LaccicoVergleichKnopf from '~~/modules/laccico/runtime/components/LaccicoVergleichKnopf.vue';
 import { useLaccicoArtikelFenster } from '~~/modules/laccico/runtime/utils/laccicoArtikelFenster';
 import type { LaccicoKartenWahl, LaccicoShopStaffel } from '~~/modules/laccico/runtime/utils/types';
 import { laccicoEndkundenPreis, laccicoProzent } from '~~/modules/laccico/runtime/utils/laccicoKarte';

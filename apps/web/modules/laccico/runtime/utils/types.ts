@@ -96,3 +96,17 @@ export type LaccicoNachbarZustand = {
   schluessel: string;
   eintraege: LaccicoNachbarEintrag[];
 };
+
+/** Artikelvergleich (N 13.12.2026): ein gemerkter Artikel mit allem, was die Vergleichstabelle zeigt */
+export type LaccicoVergleichEintrag = {
+  itemId: string;
+  variationId: string;
+  pfad: string;
+  name: string;
+  bild: string;
+  preis: number;
+  bewertung: number;
+  bewertungen: number;
+  /** Merkmal → Wert, aus den Plenty-Tags „Merkmal: Wert“ (Tag ohne Doppelpunkt = Farbe) */
+  merkmale: Record<string, string>;
+};

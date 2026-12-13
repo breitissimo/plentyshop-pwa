@@ -1133,3 +1133,32 @@ body {
 .laccico-nachbarn-zahl { color: #8a9396; font-variant-numeric: tabular-nums; }
 .laccico-nachbarn-fenster { margin: -0.5rem 3.75rem 0.25rem 1rem; }
 @media (max-width: 767px) { .laccico-nachbarn-fenster { margin-right: 1rem; } }
+
+/* Artikelvergleich (N 13.12.2026): Symbol neben dem Herz, Leiste unten, Fenster mit Tabelle */
+.laccico-vergleich-knopf.gemerkt { color: var(--laccico-korundblau); }
+.laccico-vergleich-knopf.gemerkt svg { stroke-width: 2.6; }
+.laccico-vergleich-knopf.mit-text { gap: 0.4rem; font-size: 0.875rem; padding: 0.25rem 0; }
+.laccico-vergleich-knopf.mit-text.gemerkt .laccico-vergleich-knopf-text { font-weight: 600; }
+.laccico-vergleich-leiste {
+  position: fixed; left: 50%; bottom: 1rem; transform: translateX(-50%); z-index: 60;
+  display: flex; align-items: center; gap: 1rem; padding: 0.5rem 0.75rem;
+  background: #fff; border: 1px solid #d9dddf; border-radius: 0.5rem; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+}
+.laccico-vergleich-leiste-bilder { display: flex; gap: 0.35rem; }
+.laccico-vergleich-leiste-bilder img { width: 2.5rem; height: 2.5rem; object-fit: contain; border: 1px solid #eef0f1; border-radius: 0.25rem; background: #fff; }
+.laccico-vergleich-leeren { font-size: 0.8rem; color: #4c595d; text-decoration: underline; background: none; border: 0; cursor: pointer; white-space: nowrap; }
+/* Handy: über der unteren Navigationsleiste */
+@media (max-width: 1023px) { .laccico-vergleich-leiste { bottom: 4.5rem; max-width: calc(100vw - 1rem); } }
+.laccico-vergleich-fenster { width: min(1100px, calc(100vw - 32px)); max-height: calc(100vh - 32px); border-radius: 0.75rem; }
+@media (max-width: 767px) { .laccico-vergleich-fenster { left: 0; right: 0; width: auto; height: 100%; max-height: 100%; border-radius: 0; } }
+.laccico-vergleich-kopf { display: flex; justify-content: space-between; align-items: center; padding: 1rem 1rem 0.5rem; position: sticky; top: 0; left: 0; background: #fff; z-index: 2; }
+.laccico-vergleich-tabelle-huelle { overflow-x: auto; padding: 0 1rem 1.5rem; }
+.laccico-vergleich-tabelle { width: 100%; border-collapse: collapse; font-size: 0.875rem; table-layout: fixed; min-width: 34rem; }
+.laccico-vergleich-tabelle th, .laccico-vergleich-tabelle td { padding: 0.6rem 0.5rem; border-bottom: 1px solid #eef0f1; text-align: left; vertical-align: top; }
+.laccico-vergleich-tabelle tbody th { width: 9rem; font-weight: 600; color: #4c595d; }
+.laccico-vergleich-ecke { width: 9rem; }
+.laccico-vergleich-artikel { display: flex; flex-direction: column; gap: 0.4rem; color: #121212; text-decoration: none; font-weight: 600; }
+.laccico-vergleich-artikel img { width: 100%; max-width: 9rem; aspect-ratio: 1; object-fit: contain; }
+.laccico-vergleich-artikel:hover span { text-decoration: underline; }
+.laccico-vergleich-entfernen { margin-top: 0.35rem; font-size: 0.75rem; font-weight: 400; color: #4c595d; text-decoration: underline; background: none; border: 0; cursor: pointer; padding: 0; }
+.laccico-vergleich-gleich td { color: #8a9396; }
