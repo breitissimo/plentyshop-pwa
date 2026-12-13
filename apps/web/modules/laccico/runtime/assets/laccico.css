@@ -634,6 +634,11 @@ div:has(> [data-testid='laccico-preis-hinweis']) > :first-child { flex-shrink: 0
 /* Über den Pfeilen kein Hover-Bild: sonst zeigt der erste Klick dasselbe (zweite) Bild und es sieht aus, als passiere nichts */
 a:has(.laccico-bildpfeil:hover) [data-testid='hover-image-slot'] { opacity: 0 !important; }
 a:has(.laccico-bildpfeil:hover) [data-testid='image-slot'] { opacity: 1 !important; }
+/* Positionsleiste unten im Kachelbild, nur auf Touchgeräten (Vorbild Birkenstock mobil: 4 px, grau #d2d1d4, aktuell #282727) */
+.laccico-bildleiste { display: none; position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; height: 3px; pointer-events: none; }
+.laccico-bildleiste > span { flex: 1 1 0; background: #d2d1d4; transition: background-color 0.2s; }
+.laccico-bildleiste > span.laccico-bildleiste-aktiv { background: #282727; }
+@media (hover: none) { .laccico-bildleiste { display: flex; } }
 
 /* Farbbalken (Titelleiste/Überschriftsleiste aus Ceres): große weiße Überschriften wie dort */
 /* Weiss nur auf dunklen Balken; helle Kaesten (Einleitung #fbfbf9, #f8f9fa) behalten dunkle Schrift (N 21.11.2026) */
