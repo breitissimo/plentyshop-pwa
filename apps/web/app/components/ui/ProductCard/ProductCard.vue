@@ -385,6 +385,10 @@ const wischKlick = (e: Event) => {
     gewischt = false;
     return;
   }
+  // LACCICO 13.12.2026: Pfeile blättern nur; ohne diese Ausnahme öffnete der Klick (Capture am Link) das Artikelfenster
+  if ((e.target as HTMLElement | null)?.closest?.('.laccico-bildpfeil')) {
+    return;
+  }
   artikelFensterKlick(e);
 };
 
