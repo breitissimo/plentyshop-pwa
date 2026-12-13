@@ -9,27 +9,61 @@ import type { LaccicoVergleichEintrag } from './types';
 import { laccicoKartenPreis } from './laccicoKarte';
 
 export const LACCICO_VERGLEICH_HOECHSTENS = 4;
-const SPEICHER = 'laccicoVergleich';
+const SPEICHER = 'laccicoVergleich2'; // 2: Merkmale neu aufgebaut (13.12.2026)
 const MERKMAL_FARBE = 'Farbe';
+const MERKMAL_LAENGENTIPP = 'Längentipp';
 const INTERNE_MERKMALE = new Set(['Modell']);
+/** Gleiche Merkmale unter einem Namen (N 13.12.2026: „Grad der Wachsung“ stand doppelt, Plenty-Tag teils „des“) */
+const MERKMAL_NAMEN: Record<string, string> = {
+  'Grad des Wachsung': 'Grad der Wachsung',
+  Durchmesser: 'Durchmesser / Breite',
+  Breite: 'Durchmesser / Breite',
+  'Für Ösenart': 'Passende Ösen',
+  'Für aufgesetzte Ösen': 'Passende Ösen',
+};
+const TAG_AUFGESETZTE_OESEN = 'Für aufgesetzte Ösen';
+const AUFGESETZT = 'Aufgesetzt';
+
+/** Farbe wie im Titel: Teil nach dem letzten „ – “, sonst nach dem Linienkürzel (z. B. „R2-CS Dunkelbraun“). */
+const farbeAusName = (name: string): string => {
+  const strich = name.lastIndexOf(' – ');
+  const teil = strich >= 0 ? name.slice(strich + 3).trim() : name;
+  return teil.match(/\b[A-Z]\d-[A-Z]{2}\s+(.+)$/)?.[1]?.trim() ?? (strich >= 0 ? teil : '');
+};
+
+/** Länge der Variante aus der Variantennummer (Modell-Farbe-Länge, z. B. 0479C3-0651-060 = 60 cm). */
+const laengeAusNummer = (nummer: string): string => {
+  const cm = nummer.match(/-(\d{2,3})$/)?.[1];
+  return cm ? `${Number(cm)} cm` : '';
+};
 
 const merkmaleAus = (produkt: Product): Record<string, string> => {
   const merkmale: Record<string, string> = {};
+  const farbe = farbeAusName(productGetters.getName(produkt));
+  if (farbe) {
+    merkmale[MERKMAL_FARBE] = farbe;
+  }
   for (const tag of produkt.tags ?? []) {
     const text = tag.names?.name?.trim() ?? '';
-    if (!text) {
-      continue;
-    }
     const trenner = text.indexOf(':');
     if (trenner < 0) {
-      merkmale[MERKMAL_FARBE] = merkmale[MERKMAL_FARBE] ? `${merkmale[MERKMAL_FARBE]}, ${text}` : text;
-      continue;
+      continue; // Farbfamilien-Tags (z. B. „Blau“): Farbe kommt aus dem Titel
     }
-    const merkmal = text.slice(0, trenner).trim();
-    const wert = text.slice(trenner + 1).trim();
-    if (merkmal && wert && !INTERNE_MERKMALE.has(merkmal)) {
-      merkmale[merkmal] = merkmale[merkmal] ? `${merkmale[merkmal]}, ${wert}` : wert;
+    const roh = text.slice(0, trenner).trim();
+    const merkmal = MERKMAL_NAMEN[roh] ?? roh;
+    let wert = text.slice(trenner + 1).trim();
+    // Innenmaß steht in zwei Tags: „Für Ösenart: Verdeckt, Innenmaß 3 mm“ und „Für aufgesetzte Ösen: Innenmaß >5 mm“
+    if (roh === TAG_AUFGESETZTE_OESEN) {
+      wert = `${AUFGESETZT}, ${wert}`;
     }
+    if (merkmal && wert && !INTERNE_MERKMALE.has(merkmal) && !merkmale[merkmal]) {
+      merkmale[merkmal] = wert;
+    }
+  }
+  // Längentipp gilt für die Länge der angezeigten Variante (N 13.12.2026): Länge davor
+  const laenge = laengeAusNummer(String(produkt.variation?.number ?? ''));
+  if (merkmale[MERKMAL_LAENGENTIPP] && laenge) {
+    merkmale[MERKMAL_LAENGENTIPP] = `${laenge}: ${merkmale[MERKMAL_LAENGENTIPP]}`;
   }
   return merkmale;
 };
@@ -110,13 +144,16 @@ export const useLaccicoVergleich = () => {
     speichern();
   };
 
-  /** Alle Merkmale, die mindestens ein Artikel hat, in fester Reihenfolge (Farbe zuerst). */
+  /**
+   * Merkmale, die alle verglichenen Artikel haben (lückenhafte Zeilen wie „Für Ösenart“ bleiben weg, N 13.12.2026),
+   * Farbe zuerst, sonst alphabetisch.
+   */
   const merkmalZeilen = computed(() => {
     const alle = new Set<string>();
     for (const eintrag of liste.value) {
       Object.keys(eintrag.merkmale).forEach((m) => alle.add(m));
     }
-    return [...alle].sort((a, b) => (a === MERKMAL_FARBE ? -1 : b === MERKMAL_FARBE ? 1 : a.localeCompare(b, 'de')));
+    return [...alle].filter((m) => liste.value.every((e) => e.merkmale[m])).sort((a, b) => (a === MERKMAL_FARBE ? -1 : b === MERKMAL_FARBE ? 1 : a.localeCompare(b, 'de')));
   });
 
   return { liste, offen, voll, laden, enthaelt, umschalten, entfernen, leeren, merkmalZeilen };
