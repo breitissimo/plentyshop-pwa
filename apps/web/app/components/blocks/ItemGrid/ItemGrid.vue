@@ -68,6 +68,7 @@
 
 <script setup lang="ts">
 import LaccicoVersandkostenLink from '~~/modules/laccico/runtime/components/LaccicoVersandkostenLink.vue';
+import { useLaccicoNachbarn } from '~~/modules/laccico/runtime/utils/laccicoNachbarn';
 import { productGetters } from '@plentymarkets/shop-api';
 import type { ItemGridProps } from '~/components/blocks/ItemGrid/types';
 
@@ -138,6 +139,17 @@ watch(products, () => {
   nachgeladen.value = [];
   geladenBisSeite.value = currentPage.value;
 });
+
+// Vorheriger/Nächster Artikel (N 13.12.2026): aus dieser Kategorie mit ihren Filtern und ihrer Sortierung blättern
+const { kategorieMerken } = useLaccicoNachbarn();
+const kategorieFuerNachbarn = () => {
+  const { categoryUrlPath, sort, facets } = getFacetsFromURL();
+  if (categoryUrlPath) {
+    kategorieMerken({ kategoriePfad: categoryUrlPath, sort, facets });
+  }
+};
+onMounted(kategorieFuerNachbarn);
+watch(products, kategorieFuerNachbarn);
 
 watch([currentPage, categoryId], ([newPage, newCategory], [oldPage, oldCategory]) => {
   if (newPage !== oldPage && newCategory === oldCategory) {

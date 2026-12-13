@@ -85,3 +85,14 @@ export type LaccicoFensterZustand = {
 
 /** Eine Serie unter dem Bannerbild einer Stil-Kategorie im Hauptmenü (Zettel N 04.12.2026). */
 export type LaccicoStilSerie = { link: string; bild: string; kuerzel: string; alt: string };
+
+/** Vorheriger/Nächster Artikel (N 13.12.2026): ein Artikel der Kategorieliste in Anzeigereihenfolge */
+export type LaccicoNachbarEintrag = { itemId: string; variationId: string; pfad: string };
+/** Kategorie, aus der die Liste stammt (Pfad, Sortierung, Filter wie in der Kategorieansicht) */
+export type LaccicoNachbarQuelle = { kategoriePfad: string; sort?: string; facets?: string };
+/** Gemerkte Liste: Schlüssel = Quelle als Text, damit sie nur einmal je Kategorie/Filter geladen wird */
+export type LaccicoNachbarZustand = {
+  quelle: LaccicoNachbarQuelle | null;
+  schluessel: string;
+  eintraege: LaccicoNachbarEintrag[];
+};

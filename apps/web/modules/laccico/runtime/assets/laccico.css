@@ -1121,3 +1121,15 @@ body {
 [data-testid='laccico-versandkosten-fenster'] .h-full + .h-full {
   margin-top: 1rem;
 }
+
+/* Vorheriger/Nächster Artikel (N 13.12.2026): dezente schmale Zeile, im Kreis durch die Kategorie */
+.laccico-nachbarn {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: 0.3rem 0; font-size: 0.8125rem; line-height: 1.4; color: #4c595d;
+  border-bottom: 1px solid #eef0f1;
+}
+.laccico-nachbarn-link { color: #4c595d; text-decoration: none; white-space: nowrap; padding: 0.2rem 0; }
+.laccico-nachbarn-link:hover { text-decoration: underline; }
+.laccico-nachbarn-zahl { color: #8a9396; font-variant-numeric: tabular-nums; }
+.laccico-nachbarn-fenster { margin: -0.5rem 3.75rem 0.25rem 1rem; }
+@media (max-width: 767px) { .laccico-nachbarn-fenster { margin-right: 1rem; } }

@@ -35,6 +35,13 @@
           >{{ krume.name }}</NuxtLink>
         </template>
       </nav>
+      <LaccicoArtikelNachbarn
+        v-if="zustand.itemId"
+        class="laccico-nachbarn-fenster"
+        :item-id="zustand.itemId"
+        :ersatz-kategorie="ersatzKategorie"
+        im-fenster
+      />
 
       <div v-if="!geladen" class="flex items-center justify-center py-24">
         <SfLoaderCircular size="xl" />
@@ -65,6 +72,7 @@ import { productGetters } from '@plentymarkets/shop-api';
 import { SfIconClose, SfLoaderCircular } from '@storefront-ui/vue';
 import { useLaccicoArtikelFenster } from '../utils/laccicoArtikelFenster';
 import createLaccicoProduct from '../utils/blockTemplates/product';
+import LaccicoArtikelNachbarn from './LaccicoArtikelNachbarn.vue';
 
 const { t } = useI18n();
 const fenster = useLaccicoArtikelFenster();
@@ -79,6 +87,12 @@ const titel = ref('');
 const krumen = ref<Breadcrumb[]>([]);
 const localePath = useLocalizedPath();
 const inhaltRef = ref<HTMLElement | null>(null);
+// Vorheriger/Nächster (N 13.12.2026): Kategorie aus der letzten Brotkrume, falls keine Kategorieansicht gemerkt ist
+const { getCategoryUrlFromRoute } = useLocalization();
+const ersatzKategorie = computed(() => {
+  const letzte = krumen.value.at(-1)?.link;
+  return letzte ? getCategoryUrlFromRoute(letzte) : undefined;
+});
 let ladeNummer = 0;
 
 const artikelLaden = async (neuOeffnen: boolean) => {
