@@ -21,7 +21,9 @@
     </header>
 
     <div class="w-full">
-      <template v-if="isAuthorized">
+      <!-- LACCICO (N 13.12.2026): Gäste dürfen neue Bewertungen schreiben (Plenty „Gastbewertungen ohne Bestellung erlauben“
+           ist an, über 80 % der Shop-Bestellungen sind Gastbestellungen); Bearbeiten/Löschen nur mit Konto -->
+      <template v-if="isAuthorized || gastDarfBewerten">
         <UiDeleteReview v-if="isDeleteModal" />
         <ReviewForm v-else :review-item="review" />
       </template>
@@ -49,6 +51,7 @@ const isDeleteModal = computed(() =>
   ),
 );
 
+const gastDarfBewerten = computed(() => modalType.value === defaults.DEFAULT_REVIEW_MODAL_TYPES.createReview);
 const isLogin = ref(true);
-const dataTestId = computed(() => (isAuthorized.value ? 'review' : 'login') + '-modal');
+const dataTestId = computed(() => (isAuthorized.value || gastDarfBewerten.value ? 'review' : 'login') + '-modal');
 </script>
