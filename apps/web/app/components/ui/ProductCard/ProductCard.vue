@@ -72,6 +72,10 @@
             <template v-if="bilder.length > 1 && !isFromWishlist">
               <button type="button" class="laccico-bildpfeil laccico-bildpfeil-links" aria-label="‹" @click.prevent.stop="bildWeiter(-1)">‹</button>
               <button type="button" class="laccico-bildpfeil laccico-bildpfeil-rechts" aria-label="›" @click.prevent.stop="bildWeiter(1)">›</button>
+              <!-- LACCICO 13.12.2026: Positionsleiste am unteren Bildrand (Touchgeräte), dunkles Stück = aktuelles Bild -->
+              <span class="laccico-bildleiste" aria-hidden="true" data-testid="laccico-bildleiste">
+                <span v-for="(_, i) in bilder" :key="i" :class="{ 'laccico-bildleiste-aktiv': i === bildIndex }" />
+              </span>
             </template>
 
             <NuxtImg
