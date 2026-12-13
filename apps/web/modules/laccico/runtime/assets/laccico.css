@@ -418,9 +418,31 @@ main [data-testid='reviews-accordion'] summary,
   background: transparent !important;
   border-radius: 0 !important;
   border-bottom: 1px solid #e5e5e5;
-  padding: 0.75rem 0 !important;
+  padding: 1.1rem 0 !important; /* mehr Platz je Reiter (N 13.12.2026, Vorbild Birkenstock 22 px) */
   color: #121212;
+  gap: 0.75rem;
 }
+@media (min-width: 768px) {
+  :is(main, .laccico-artikelfenster) :is([data-testid='item-text'], [data-testid='technical-data'], [data-testid='item-data']) > summary,
+  :is(main, .laccico-artikelfenster) :is([data-testid='laccico-produktsicherheit'], [data-testid='reviews-accordion']) summary { padding: 1.375rem 0 !important; }
+}
+/* Plus statt Pfeil, offen ein Minus (N 13.12.2026, Vorbild Birkenstock): Pfeil-SVG aus, Zeichen per ::after aus zwei dünnen Linien */
+:is(main, .laccico-artikelfenster) :is([data-testid='item-text'], [data-testid='technical-data'], [data-testid='item-data']) > summary > svg,
+:is(main, .laccico-artikelfenster) :is([data-testid='laccico-produktsicherheit'], [data-testid='reviews-accordion']) summary > svg { display: none; }
+:is(main, .laccico-artikelfenster) :is([data-testid='item-text'], [data-testid='technical-data'], [data-testid='item-data']) > summary::after,
+:is(main, .laccico-artikelfenster) :is([data-testid='laccico-produktsicherheit'], [data-testid='reviews-accordion']) summary::after {
+  content: ''; flex: 0 0 1.25rem; width: 1.25rem; height: 1.25rem; margin-left: auto;
+  background: linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 1.5px 100% no-repeat;
+}
+:is(main, .laccico-artikelfenster) :is([data-testid='item-text'], [data-testid='technical-data'], [data-testid='item-data'])[open] > summary::after,
+:is(main, .laccico-artikelfenster) :is([data-testid='laccico-produktsicherheit'], [data-testid='reviews-accordion']) details[open] > summary::after {
+  background: linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat;
+}
+/* Sterne in der Reiterzeile „Bewertungen“ rechts neben dem Plus */
+.laccico-reiter-sterne { display: inline-flex; align-items: center; gap: 0.35rem; margin-left: auto; color: #121212; font-size: 0.8rem; font-weight: 400; }
+:is(main, .laccico-artikelfenster) [data-testid='reviews-accordion'] summary:has(.laccico-reiter-sterne)::after { margin-left: 0; }
+.laccico-reiter-sterne-zahl { color: #555; }
 main [data-testid='item-text'] > summary h2,
 main [data-testid='technical-data'] > summary h2,
 main [data-testid='reviews-accordion'] summary h2,
