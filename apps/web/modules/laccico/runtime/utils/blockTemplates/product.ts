@@ -9,7 +9,7 @@ import { v4 as uuid } from 'uuid';
  */
 const TITEL = {
   de: {
-    farbraum: 'Weitere Artikel in diesem Farbraum:',
+    farbraum: 'Weitere {serie} Artikel in diesem Farbraum:',
     details: 'Details & Qualität',
     stil: 'Style Guide',
     bewertungen: 'Bewertungen',
@@ -22,7 +22,7 @@ const TITEL = {
       '<h6>Information zur Echtheit der Bewertungen:</h6><p>Bewertungen, die den Status ‚verifizierter Kauf‘ haben, stammen von Kunden, die innerhalb unseres Shops mit Kundenkonto angemeldet den Artikel gekauft haben. Unser Bewertungssystem stellt sicher, dass nur Bewertungen, die diese Kriterien erfüllen, dieses Label erhalten. Bewertungen ohne dieses Label stammen entweder von Kunden, die anonym bewerten wollten, oder von freiwilligen Bewertungen des Artikels ohne Kaufbezug. Diese Bewertungen können von uns nicht hinsichtlich ihrer Echtheit überprüft werden.</p>',
   },
   en: {
-    farbraum: 'More products in this colour range:',
+    farbraum: 'More {serie} products in this colour range:',
     details: 'Details & quality',
     stil: 'Style guide',
     bewertungen: 'Reviews',
@@ -35,7 +35,7 @@ const TITEL = {
       '<h6>About the authenticity of reviews:</h6><p>Reviews marked “verified purchase” come from customers who bought the item in our shop while logged in to their customer account. Our review system ensures that only reviews meeting these criteria receive this label. Reviews without this label come either from customers who chose to review anonymously or from voluntary reviews without a purchase. We cannot verify the authenticity of these reviews.</p>',
   },
   fr: {
-    farbraum: 'Autres articles dans cette gamme de couleurs :',
+    farbraum: 'Autres articles {serie} dans cette gamme de couleurs :',
     details: 'Détails & qualité',
     stil: 'Guide de style',
     bewertungen: 'Avis',

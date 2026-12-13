@@ -8,7 +8,7 @@
     data-testid="laccico-farbraum"
   >
     <h2 class="laccico-farbraum-titel">
-      {{ props.content?.text?.titel || text.titel }}
+      {{ titel }}
       <NuxtLink v-if="welt" :to="localePath(welt.link)" class="laccico-farbraum-welt">{{ welt.name }}</NuxtLink>
     </h2>
     <ul class="laccico-farbraum-liste">
@@ -47,9 +47,9 @@ const REIHEN = 2;
 const FELD = 64;
 const ABSTAND = 8;
 const TEXTE = {
-  de: { titel: 'Weitere Artikel in diesem Farbraum:', alle: 'Alle Artikel dieser Farbwelt' },
-  en: { titel: 'More products in this colour range:', alle: 'All products in this colour range' },
-  fr: { titel: 'Autres articles dans cette gamme de couleurs :', alle: 'Tous les articles de cette gamme' },
+  de: { titel: 'Weitere {serie} Artikel in diesem Farbraum:', alle: 'Alle Artikel dieser Farbwelt' },
+  en: { titel: 'More {serie} products in this colour range:', alle: 'All products in this colour range' },
+  fr: { titel: 'Autres articles {serie} dans cette gamme de couleurs :', alle: 'Tous les articles de cette gamme' },
 } as const;
 
 const { locale } = useI18n();
@@ -75,6 +75,10 @@ const sichtbar = computed(() => {
   return alle.length <= platz ? alle : alle.slice(0, platz - 1);
 });
 const rest = computed(() => (treffer.value?.eintraege.length ?? 0) - sichtbar.value.length);
+// „Weitere F6-CS Artikel in diesem Farbraum:“ (N 14.12.2026): {serie} = Linie des Artikels
+const titel = computed(() =>
+  (props.content?.text?.titel || text.value.titel).replace('{serie}', treffer.value?.linie ?? ''),
+);
 const welt = computed(() => {
   const knoten = treffer.value ? categoryTreeGetters.findCategoryById(baum.value, treffer.value.kategorieId) : null;
   return knoten
