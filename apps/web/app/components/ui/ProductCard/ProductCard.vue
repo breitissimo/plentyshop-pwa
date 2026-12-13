@@ -174,12 +174,13 @@
             <BasePriceInLine :base-price="basePrice" :unit-content="unitContent" :unit-name="unitName" />
           </div>
           <!-- LACCICO (N 22.11.): „1 Paar“ links und Preis rechts in einer Zeile -->
-          <div class="flex flex-wrap items-baseline justify-between gap-x-3 mt-auto pb-2 w-full">
+          <div class="flex flex-wrap items-center justify-between gap-x-3 mt-auto pb-2 w-full">
             <div v-if="unitContent === 1 && unitName" class="typography-text-sm laccico-einheit">
               {{ unitContent }} {{ unitName }}
             </div>
             <!-- LACCICO (Zettel N 03.12.2026): Herz zwischen Einheit und Preis, nicht auf der Wunschliste selbst -->
-            <span class="inline-flex items-center gap-1">
+            <!-- LACCICO (N 13.12.2026): Symbole mittig zur Zeile „1 Paar … Preis“, nicht auf der Grundlinie -->
+            <span class="inline-flex items-center gap-1 self-center laccico-karten-symbole">
               <LaccicoKartenHerz v-if="!isFromWishlist" :product="product" />
               <!-- LACCICO (N 13.12.2026): Artikel vergleichen -->
               <LaccicoVergleichKnopf :product="product" />
