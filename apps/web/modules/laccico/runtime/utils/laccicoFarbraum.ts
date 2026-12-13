@@ -78,7 +78,7 @@ export const useLaccicoFarbraum = () => {
       const gleicheLinie = selbst.linie ? liste.filter((e) => e.itemId !== itemId && e.linie === selbst.linie) : [];
       // steht der Artikel in zwei Farbwelten, zählt die erste mit weiteren Farben seiner Serie
       if (gleicheLinie.length) {
-        return { kategorieId, eintraege: gleicheLinie };
+        return { kategorieId, linie: selbst.linie, eintraege: gleicheLinie };
       }
     }
     return null;

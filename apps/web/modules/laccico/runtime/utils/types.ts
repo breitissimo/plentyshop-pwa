@@ -126,4 +126,4 @@ export type LaccicoFarbraumEintrag = {
 /** Geladene Farbwelten: Kategorie-ID → Artikel in Anzeigereihenfolge der Kategorie */
 export type LaccicoFarbraumZustand = { geladen: boolean; welten: Record<number, LaccicoFarbraumEintrag[]> };
 /** Ergebnis für einen Artikel: seine Farbwelt und die übrigen Artikel darin */
-export type LaccicoFarbraumTreffer = { kategorieId: number; eintraege: LaccicoFarbraumEintrag[] };
+export type LaccicoFarbraumTreffer = { kategorieId: number; linie: string; eintraege: LaccicoFarbraumEintrag[] };
