@@ -115,7 +115,20 @@ const {
   fetchReviews,
   fetchAuthenticatedReviews,
   reviewArea,
+  openReviewModal,
 } = useProductReviews(productId.value, productVariationId.value);
+
+// LACCICO (N 13.12.2026): Link aus Bestellbestätigung/Mail mit #bewerten öffnet die Bewertungen und das Bewertungsfenster
+const BEWERTEN_ANKER = '#bewerten';
+onMounted(async () => {
+  if (route.hash !== BEWERTEN_ANKER) {
+    return;
+  }
+  reviewsOpen.value = true;
+  await nextTick();
+  reviewArea.value?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  openReviewModal(defaults.DEFAULT_REVIEW_MODAL_TYPES.createReview);
+});
 
 watch([productId, productVariationId], async ([newId, newVariationId], [oldId, oldVariationId]) => {
   if ((newId !== oldId || newVariationId !== oldVariationId) && newId > 0) {
