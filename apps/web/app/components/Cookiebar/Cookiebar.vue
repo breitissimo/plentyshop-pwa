@@ -232,7 +232,7 @@ const bereit = ref(false);
 const BEWEGUNGEN = ['scroll', 'pointerdown', 'touchstart', 'keydown', 'wheel'] as const;
 
 /**
- * LACCICO: Schließen ohne Auswahl (X, Klick oder Tippen daneben). Es wird nichts eingewilligt,
+ * LACCICO: Schließen ohne Auswahl (X). Es wird nichts eingewilligt,
  * nur Essenzielles läuft; die Seite bleibt voll nutzbar. Gilt für diese Sitzung (sessionStorage),
  * danach erscheint die Leiste wieder. Über den runden Cookie-Knopf jederzeit wieder zu öffnen.
  */
@@ -240,35 +240,27 @@ const WEGGEKLICKT_SCHLUESSEL = 'laccico-cookieleiste-zu';
 const weggeklickt = ref(false);
 const leiste = ref<HTMLElement | null>(null);
 
-const klickDaneben = (ereignis: MouseEvent) => {
-  if (leiste.value && !leiste.value.contains(ereignis.target as Node)) {
-    wegklicken();
-  }
-};
 const wegklicken = () => {
   weggeklickt.value = true;
   sessionStorage.setItem(WEGGEKLICKT_SCHLUESSEL, '1');
-  document.removeEventListener('click', klickDaneben, true);
 };
 const oeffnen = () => {
   if (weggeklickt.value) {
     weggeklickt.value = false;
     sessionStorage.removeItem(WEGGEKLICKT_SCHLUESSEL);
-    setTimeout(() => document.addEventListener('click', klickDaneben, true), 0);
     return;
   }
   changeVisibilityState();
 };
 
+/**
+ * LACCICO 14.12.2026: Klick daneben schließt die Leiste nicht mehr. Seit dem Livegang (10.12.)
+ * hat jeder Tipp auf die Seite die Leiste ohne Wahl geschlossen; GA4 fiel von ~80 auf 2–5
+ * Sitzungen am Tag, Google Ads zählte keinen Kauf mehr. Schließen ohne Wahl nur noch über das X.
+ */
 const zeigen = () => {
   bereit.value = true;
   BEWEGUNGEN.forEach((ereignis) => window.removeEventListener(ereignis, zeigen));
-  // Erst nach dem Hereinfliegen auf Klicks daneben achten, sonst schließt der erste Tipp die Leiste gleich wieder.
-  setTimeout(() => {
-    if (visible.value && !weggeklickt.value) {
-      document.addEventListener('click', klickDaneben, true);
-    }
-  }, 600);
 };
 onMounted(() => {
   weggeklickt.value = sessionStorage.getItem(WEGGEKLICKT_SCHLUESSEL) === '1';
@@ -276,7 +268,6 @@ onMounted(() => {
 });
 onBeforeUnmount(() => {
   BEWEGUNGEN.forEach((ereignis) => window.removeEventListener(ereignis, zeigen));
-  document.removeEventListener('click', klickDaneben, true);
 });
 
 const privacyPolicy = computed(() => localePath('privacy-policy'));
