@@ -33,7 +33,11 @@
       />
     </template>
     <section v-if="alleProdukte.length" :class="gridClasses" data-testid="category-grid">
-      <NuxtLazyHydrate v-for="(product, index) in alleProdukte" :key="productGetters.getVariationId(product)" when-visible>
+      <NuxtLazyHydrate
+        v-for="(product, index) in alleProdukte"
+        :key="productGetters.getVariationId(product)"
+        when-visible
+      >
         <UiProductCard :product="product" :configuration="content" :index="index" />
       </NuxtLazyHydrate>
     </section>
@@ -100,12 +104,12 @@ const gridClasses = computed(() =>
 // LACCICO (N 13.12.2026): „Mehr Artikel laden“ hängt die Folgeseiten an die Liste an
 const route = useRoute();
 const { locale } = useI18n();
+// Knopf nennt, wie viele Artikel noch nachgeladen werden können (N 14.12.2026), {n} = Rest
 const MEHR_TEXTE: Record<string, string> = {
-  de: 'Mehr Artikel laden',
-  en: 'Load more products',
-  fr: "Charger plus d'articles",
+  de: 'Mehr Artikel laden (noch {n})',
+  en: 'Load more products ({n} more)',
+  fr: "Charger plus d'articles (encore {n})",
 };
-const mehrText = computed(() => MEHR_TEXTE[locale.value] ?? MEHR_TEXTE.de);
 const nachgeladen = ref<typeof products.value>([]);
 const geladenBisSeite = ref(currentPage.value);
 const mehrLaedt = ref(false);
@@ -115,6 +119,10 @@ const naechsteSeiteHref = computed(
   () => router.resolve({ path: route.path, query: { ...route.query, page: String(geladenBisSeite.value + 1) } }).href,
 );
 const mehrMoeglich = computed(() => geladenBisSeite.value * itemsPerPage.value < totalProducts.value);
+const nochZuLaden = computed(() => Math.max(0, totalProducts.value - geladenBisSeite.value * itemsPerPage.value));
+const mehrText = computed(() =>
+  (MEHR_TEXTE[locale.value] ?? MEHR_TEXTE.de ?? '').replace('{n}', String(nochZuLaden.value)),
+);
 
 /** Lädt die nächste Seite mit denselben Filtern und derselben Sortierung und hängt sie unten an. */
 const mehrLaden = async () => {
