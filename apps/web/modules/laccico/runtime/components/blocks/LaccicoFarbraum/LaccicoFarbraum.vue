@@ -9,26 +9,24 @@
   >
     <h2 class="laccico-farbraum-titel">
       {{ titel }}
-      <NuxtLink v-if="welt" :to="localePath(welt.link)" class="laccico-farbraum-welt">{{ welt.name }}</NuxtLink>
+      <b v-if="welt" class="laccico-farbraum-welt">{{ welt.name }}</b>
     </h2>
-    <ul class="laccico-farbraum-liste">
-      <li v-for="e in sichtbar" :key="e.itemId">
-        <a
-          :href="e.pfad"
-          :title="e.name"
-          class="laccico-farbraum-bild"
-          data-testid="laccico-farbraum-artikel"
-          @click="gehe($event, e)"
-        >
-          <img v-if="e.bild" :src="e.bild" :alt="e.name" loading="lazy" width="64" height="64" />
-        </a>
-      </li>
-      <li v-if="rest > 0 && welt">
-        <NuxtLink :to="localePath(welt.link)" class="laccico-farbraum-bild laccico-farbraum-mehr" :title="text.alle"
-          >+{{ rest }}</NuxtLink
-        >
-      </li>
-    </ul>
+    <!-- alle Farben der Serie; passen sie nicht in eine Reihe: zwei Reihen, gemeinsam seitlich wischen (N 14.12.2026 statt „+n“) -->
+    <div class="laccico-farbraum-band" data-testid="laccico-farbraum-band">
+      <ul v-for="(reihe, i) in reihen" :key="i" class="laccico-farbraum-liste">
+        <li v-for="e in reihe" :key="e.itemId">
+          <a
+            :href="e.pfad"
+            :title="e.name"
+            class="laccico-farbraum-bild"
+            data-testid="laccico-farbraum-artikel"
+            @click="gehe($event, e)"
+          >
+            <img v-if="e.bild" :src="e.bild" :alt="e.name" loading="lazy" width="64" height="64" />
+          </a>
+        </li>
+      </ul>
+    </div>
   </section>
 </template>
 
@@ -41,19 +39,16 @@ import type { LaccicoFarbraumProps } from './types';
 
 const props = defineProps<LaccicoFarbraumProps>();
 
-/** Höchstens zwei Reihen (füllen die Lücke unter dem Bild), der Rest als „+n“ mit Link zur Farbwelt */
-const REIHEN = 2;
 /** Bildbreite 4rem plus Abstand 0,5rem in px, muss zu .laccico-farbraum-bild passen */
 const FELD = 64;
 const ABSTAND = 8;
 const TEXTE = {
-  de: { titel: 'Weitere {serie} Artikel in diesem Farbraum:', alle: 'Alle Artikel dieser Farbwelt' },
-  en: { titel: 'More {serie} products in this colour range:', alle: 'All products in this colour range' },
-  fr: { titel: 'Autres articles {serie} dans cette gamme de couleurs :', alle: 'Tous les articles de cette gamme' },
+  de: { titel: 'Weitere {serie} Artikel in diesem Farbraum:' },
+  en: { titel: 'More {serie} products in this colour range:' },
+  fr: { titel: 'Autres articles {serie} dans cette gamme de couleurs :' },
 } as const;
 
 const { locale } = useI18n();
-const localePath = useLocalizedPath();
 const { currentProduct } = useProducts();
 const { data: baum } = useCategoryTree();
 const { zustand, laden, fuerArtikel } = useLaccicoFarbraum();
@@ -69,12 +64,16 @@ const treffer = computed(() => (zustand.value.geladen && itemId.value ? fuerArti
 // Bilder je Reihe nach der Breite der Bildspalte (Artikelseite breiter als Artikelfenster)
 const breite = ref(560);
 const proReihe = computed(() => Math.max(3, Math.floor((breite.value + ABSTAND) / (FELD + ABSTAND))));
-const sichtbar = computed(() => {
-  const alle = treffer.value?.eintraege ?? [];
-  const platz = REIHEN * proReihe.value;
-  return alle.length <= platz ? alle : alle.slice(0, platz - 1);
+const sichtbar = computed(() => treffer.value?.eintraege ?? []);
+// eine Reihe, wenn alles hineinpasst; sonst zwei gleich lange Reihen (Lesereihenfolge zeilenweise)
+const reihen = computed(() => {
+  const alle = sichtbar.value;
+  if (alle.length <= proReihe.value) {
+    return [alle];
+  }
+  const haelfte = Math.ceil(alle.length / 2);
+  return [alle.slice(0, haelfte), alle.slice(haelfte)];
 });
-const rest = computed(() => (treffer.value?.eintraege.length ?? 0) - sichtbar.value.length);
 // „Weitere F6-CS Artikel in diesem Farbraum:“ (N 14.12.2026): {serie} = Linie des Artikels
 const titel = computed(() =>
   (props.content?.text?.titel || text.value.titel).replace('{serie}', treffer.value?.linie ?? ''),
@@ -127,15 +126,23 @@ const gehe = async (e: MouseEvent, ziel: LaccicoFarbraumEintrag) => {
 .laccico-farbraum-welt {
   font-weight: 700;
   color: #4e6066;
-  text-decoration: none;
 }
-.laccico-farbraum-welt:hover {
-  text-decoration: underline;
+.laccico-farbraum-band {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  padding-bottom: 0.25rem;
 }
 .laccico-farbraum-liste {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 0.5rem;
+}
+.laccico-farbraum-liste > li {
+  flex: 0 0 auto;
 }
 .laccico-farbraum-bild {
   display: flex;
@@ -157,11 +164,5 @@ const gehe = async (e: MouseEvent, ziel: LaccicoFarbraumEintrag) => {
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-.laccico-farbraum-mehr {
-  font-size: 0.9rem;
-  font-weight: 700;
-  color: #4e6066;
-  text-decoration: none;
 }
 </style>
