@@ -15,22 +15,35 @@ export default defineNuxtPlugin({
     const { consent: analyseErlaubt } = useCookieConsent('CookieBar.moduleGoogleAnalytics.googleAnalytics');
     const { consent: adsErlaubt } = useCookieConsent('CookieBar.laccicoGoogleAds.name');
     const consent = computed(() => Boolean(analyseErlaubt.value && adsErlaubt.value));
+    // LACCICO 20.12.2026: Nie selbst `window.dataLayer` anlegen. Das GA4-Modul richtet Google (`js`, `config G-…`)
+    // nur ein, wenn noch kein dataLayer existiert. Bis 20.12. legte unser view_item auf Artikelseiten den dataLayer
+    // beim Zustimmen zuerst an; dann fehlten `js` und `config`, Google verarbeitete nichts (GA4 und Ads ohne Käufe
+    // seit dem Livegang 10.12., Anzeigen-Besucher landen auf Artikelseiten). Deshalb: alles puffern, bis das Modul
+    // eingerichtet hat, dann Ads konfigurieren und den Puffer senden.
+    const ebene = () => (window as unknown as { dataLayer?: unknown[] }).dataLayer;
+    let bereit = false;
+    const puffer: unknown[][] = [];
     const gtag = (...args: unknown[]) => {
-      (window as unknown as { dataLayer: unknown[] }).dataLayer ||= [];
-      (window as unknown as { dataLayer: unknown[] }).dataLayer.push(args as never);
+      if (!bereit) {
+        puffer.push(args);
+        return;
+      }
+      ebene()?.push(args as never);
     };
     let konfiguriert = false;
     const konfigurieren = () => {
       if (konfiguriert) return;
       konfiguriert = true;
-      // Das GA4-Modul legt dataLayer + gtag.js beim Zustimmen an (`js`, `config`); erst danach das Ads-Konto
-      // konfigurieren, sonst überspringt das Modul seine eigene Einrichtung (Befund 20.11.).
       let versuche = 0;
       const warten = setInterval(() => {
-        const ebene = (window as unknown as { dataLayer?: unknown[] }).dataLayer;
-        if (ebene?.length || ++versuche > 50) {
+        const liste = ebene();
+        if (liste?.length || ++versuche > 50) {
           clearInterval(warten);
-          if (ebene?.length) gtag('config', ADS_ID);
+          if (liste?.length) {
+            bereit = true;
+            gtag('config', ADS_ID);
+            puffer.splice(0).forEach((eintrag) => gtag(...eintrag));
+          }
         }
       }, 200);
     };
