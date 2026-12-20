@@ -25,14 +25,14 @@ export const laccicoProzent = (preis: number, durchgestrichen: number) =>
 
 /**
  * Rabattstaffel auf den Nettowarenwert der Kundenklasse 2 „Standard-Endkunden“ (Plenty `discountTypeScales.scaleItemSumNet`,
- * gelesen 24.11.2026; brutto entspricht das 8 / 12 / 16 / 25 €). Ändert N die Staffel in Plenty, hier und im Text von
+ * gelesen 24.11.2026, erste Stufe 6,73 seit 20.12.: bei 6,72 bekam ein Paar zu 7,99 € = 6,71 netto schon 5 %; brutto entspricht das 8 / 12 / 16 / 25 €). Ändert N die Staffel in Plenty, hier und im Text von
  * `LaccicoPreisHinweis` nachziehen.
  */
 export const LACCICO_WARENWERT_STAFFEL: LaccicoWarenwertStufe[] = [
   { abNetto: 21, prozent: 20 },
   { abNetto: 13.44, prozent: 12 },
   { abNetto: 10.08, prozent: 8 },
-  { abNetto: 6.72, prozent: 5 },
+  { abNetto: 6.73, prozent: 5 },
 ];
 
 /** Mehrwertsteuer, mit der die Bruttopreise der Kachel auf den Nettowarenwert zurückgerechnet werden (Deutschland). */
