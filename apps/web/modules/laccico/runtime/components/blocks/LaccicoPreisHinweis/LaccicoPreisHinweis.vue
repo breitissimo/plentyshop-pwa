@@ -41,7 +41,7 @@ const TEXTE = {
     paar: 'Paar',
     haendlerFuss: 'Je Farbe und Länge, unter 25 Paar gilt der normale Preis.',
     rabattTitel: 'Mengenrabatt:',
-    stufen: ['ab 8 € Warenwert 5 %', 'ab 12 € 8 %', 'ab 16 € 12 %', 'ab 25 € 20 %'],
+    stufen: ['ab 2 Paar 5 %', 'ab 12 € Warenwert 8 %', 'ab 16 € 12 %', 'ab 25 € 20 %'],
     rabattFuss: 'Der Rabatt wird im Warenkorb abgezogen.',
   },
   en: {
@@ -50,7 +50,7 @@ const TEXTE = {
     paar: 'pairs',
     haendlerFuss: 'Per colour and length; below 25 pairs the regular price applies.',
     rabattTitel: 'Volume discount:',
-    stufen: ['from €8 order value 5 %', 'from €12 8 %', 'from €16 12 %', 'from €25 20 %'],
+    stufen: ['from 2 pairs 5 %', 'from €12 order value 8 %', 'from €16 12 %', 'from €25 20 %'],
     rabattFuss: 'The discount is deducted in the basket.',
   },
   fr: {
@@ -59,7 +59,7 @@ const TEXTE = {
     paar: 'paires',
     haendlerFuss: 'Par couleur et longueur ; en dessous de 25 paires, le prix normal s’applique.',
     rabattTitel: 'Remise sur quantité :',
-    stufen: ['dès 8 € d’achat 5 %', 'dès 12 € 8 %', 'dès 16 € 12 %', 'dès 25 € 20 %'],
+    stufen: ['dès 2 paires 5 %', 'dès 12 € d’achat 8 %', 'dès 16 € 12 %', 'dès 25 € 20 %'],
     rabattFuss: 'La remise est déduite dans le panier.',
   },
 };
