@@ -109,10 +109,15 @@ export default defineNuxtModule({
 
     // Weiterleitungen und Gast-/Newsletter-Seiten gehören nicht in die Sitemap (Search Console meldet sonst
     // „Seite mit Weiterleitung“). Das Sitemap-Modul liest die Liste erst nach diesem Modul.
+    // Alle Weiterleitungen aus routeRules, auch die der Startseiten-Kategorie 63 aus nuxt.config.ts
+    // (sonst /laccico-finest-waxed-laces 301 und /en/en/… 404 in content-sitemap.xml, GSC 16.12.2026).
+    const weiterleitungen = Object.entries(routeRules)
+      .filter(([, regel]) => Boolean((regel as { redirect?: unknown })?.redirect))
+      .map(([pfad]) => pfad);
     const sitemap = ((nuxt.options as unknown as Record<string, { exclude?: string[] }>).plentySitemap ||= {});
     sitemap.exclude = [
       ...(sitemap.exclude || []),
-      ...Object.keys(systemseiten),
+      ...weiterleitungen,
       '/guest**',
       '/newsletter**',
     ];
