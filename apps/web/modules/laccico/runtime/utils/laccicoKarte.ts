@@ -1,6 +1,7 @@
 import type { Product } from '@plentymarkets/shop-api';
 import { productGetters } from '@plentymarkets/shop-api';
 import type { LaccicoKartenPreis, LaccicoWarenwertStufe } from './types';
+import { LACCICO_AKTION, laccicoAktionImZeitraum } from './laccicoAktion';
 
 /**
  * Preis auf der Artikelkarte (N 19.11.2026): Preis für 1 Paar, kein „ab“ mit dem günstigsten Mengenpreis.
@@ -35,6 +36,13 @@ export const LACCICO_WARENWERT_STAFFEL: LaccicoWarenwertStufe[] = [
   { abNetto: 6.73, prozent: 5 },
 ];
 
+/**
+ * Staffel mit der Stufe einer laufenden Aktion (`LACCICO_AKTION`), höchste Stufe zuerst.
+ * @param aktionAktiv Aktion anzeigen (Zeitraum oder Vorschau); ohne Angabe zählt nur der Zeitraum.
+ */
+export const laccicoWarenwertStaffel = (aktionAktiv: boolean = laccicoAktionImZeitraum()): LaccicoWarenwertStufe[] =>
+  aktionAktiv ? [LACCICO_AKTION.stufe, ...LACCICO_WARENWERT_STAFFEL] : LACCICO_WARENWERT_STAFFEL;
+
 /** Mehrwertsteuer, mit der die Bruttopreise der Kachel auf den Nettowarenwert zurückgerechnet werden (Deutschland). */
 const LACCICO_MWST = 1.19;
 
@@ -42,9 +50,13 @@ const LACCICO_MWST = 1.19;
  * Endkunden-Preis auf der Kachel für die gewählte Menge (Zettel N 24.11.2026): Die Rabattstaffel gilt im Warenkorb
  * auf den Warenwert; die Kachel zeigt schon vorher, was ein Paar bei dieser Menge kostet (ohne Streichpreis, N 04.12.).
  */
-export const laccicoEndkundenPreis = (basis: LaccicoKartenPreis, menge: number): LaccicoKartenPreis => {
+export const laccicoEndkundenPreis = (
+  basis: LaccicoKartenPreis,
+  menge: number,
+  aktionAktiv: boolean = laccicoAktionImZeitraum(),
+): LaccicoKartenPreis => {
   const warenwertNetto = (basis.preis * Math.max(1, menge)) / LACCICO_MWST;
-  const stufe = LACCICO_WARENWERT_STAFFEL.find((s) => warenwertNetto >= s.abNetto - 0.005);
+  const stufe = laccicoWarenwertStaffel(aktionAktiv).find((s) => warenwertNetto >= s.abNetto - 0.005);
   if (!stufe) {
     return basis;
   }

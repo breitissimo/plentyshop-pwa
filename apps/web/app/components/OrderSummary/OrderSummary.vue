@@ -173,6 +173,7 @@ const LACCICO_STUFE_TEXTE = {
     `Encore ${betrag} pour obtenir ${prozent} % de remise sur la valeur des articles`,
 } as const;
 const { istHaendler } = useLaccicoHaendler();
+const laccicoAktionAktiv = useLaccicoAktion();
 const laccicoNaechsteStufe = computed(() => {
   const warenkorb = props.cart as unknown as { itemSum?: number; itemSumNet?: number };
   const netto = laccicoRabatt.value?.vorherNetto ?? Number(warenkorb?.itemSumNet ?? 0);
@@ -180,7 +181,7 @@ const laccicoNaechsteStufe = computed(() => {
   if (showNetPrices.value || istHaendler.value || netto <= 0) {
     return null;
   }
-  const stufe = [...LACCICO_WARENWERT_STAFFEL]
+  const stufe = [...laccicoWarenwertStaffel(laccicoAktionAktiv.value)]
     .sort((a, b) => a.abNetto - b.abNetto)
     .find((s) => s.abNetto > netto + 0.005);
   if (!stufe) {
