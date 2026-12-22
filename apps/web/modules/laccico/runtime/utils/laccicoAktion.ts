@@ -15,6 +15,9 @@ export const LACCICO_AKTION = {
   abBrutto: 100,
 };
 
+/** Konfigurations-ID des Testshops „LACCICO Test“ (baut aus Zweig `test`, wird nie live). */
+export const LACCICO_TESTSHOP_CONFIG_ID = '7';
+
 export const laccicoAktionImZeitraum = (jetzt: number = Date.now()) =>
   jetzt >= LACCICO_AKTION.start && jetzt < LACCICO_AKTION.ende;
 
@@ -24,7 +27,9 @@ export const laccicoAktionImZeitraum = (jetzt: number = Date.now()) =>
  */
 export const useLaccicoAktion = () => {
   const route = useRoute();
-  const vorschau = useState('laccicoAktionVorschau', () => route.query.aktion === 'vorschau');
+  // Testshop (Shop 7) zeigt die Aktion immer, damit N sie über „Vorschau öffnen“ ohne Adresszusatz sieht (N 22.12.2026).
+  const istTestshop = String(useRuntimeConfig().public.configId) === LACCICO_TESTSHOP_CONFIG_ID;
+  const vorschau = useState('laccicoAktionVorschau', () => istTestshop || route.query.aktion === 'vorschau');
   if (route.query.aktion === 'vorschau') {
     vorschau.value = true;
   }
