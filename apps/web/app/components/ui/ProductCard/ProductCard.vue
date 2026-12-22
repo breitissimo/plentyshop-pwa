@@ -249,6 +249,9 @@ import LaccicoVergleichKnopf from '~~/modules/laccico/runtime/components/Laccico
 import { useLaccicoArtikelFenster } from '~~/modules/laccico/runtime/utils/laccicoArtikelFenster';
 import type { LaccicoKartenWahl, LaccicoShopStaffel } from '~~/modules/laccico/runtime/utils/types';
 import { laccicoEndkundenPreis, laccicoProzent } from '~~/modules/laccico/runtime/utils/laccicoKarte';
+import { useLaccicoAktion } from '~~/modules/laccico/runtime/utils/laccicoAktion';
+
+const laccicoAktionAktiv = useLaccicoAktion();
 
 const props = withDefaults(defineProps<ProductCardProps>(), {
   configuration: () => ({
@@ -320,7 +323,7 @@ const laccicoPreis = computed(() => {
           prozent: laccicoProzent(kartenWahl.value.preis, kartenWahl.value.durchgestrichen ?? 0),
         }
       : basis;
-    return laccicoEndkundenPreis(gewaehlt, kartenWahl.value.menge);
+    return laccicoEndkundenPreis(gewaehlt, kartenWahl.value.menge, laccicoAktionAktiv.value);
   }
   if (kartenWahl.value.preis) {
     return { preis: kartenWahl.value.preis, durchgestrichen: 0, prozent: 0 };

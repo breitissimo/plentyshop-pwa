@@ -14,6 +14,7 @@
       <!-- am Handy als fortlaufende Zeile mit „·“, damit der Hinweis unter dem Preis wenig Platz braucht (Zettel N 03.12.2026) -->
       <ul class="list-disc pl-5 laccico-rabatt-liste" data-testid="laccico-rabatt-liste">
         <li v-for="stufe in text.stufen" :key="stufe">{{ stufe }}</li>
+        <li v-if="aktionAktiv" class="font-bold laccico-aktion-stufe" data-testid="laccico-aktion-stufe">{{ text.aktion }}</li>
       </ul>
       {{ text.rabattFuss }}
     </template>
@@ -23,6 +24,7 @@
 <script setup lang="ts">
 import { productGetters } from '@plentymarkets/shop-api';
 import type { LaccicoKunde, LaccicoPreisHinweisProps, LaccicoStaffel } from './types';
+import { useLaccicoAktion } from '../../../utils/laccicoAktion';
 
 /**
  * Preis-Hinweis unter dem Preis (wie Ceres-Artikelansicht, Set 30):
@@ -42,6 +44,7 @@ const TEXTE = {
     haendlerFuss: 'Je Farbe und Länge, unter 25 Paar gilt der normale Preis.',
     rabattTitel: 'Mengenrabatt:',
     stufen: ['ab 8 € Warenwert 5 %', 'ab 12 € 8 %', 'ab 16 € 12 %', 'ab 25 € 20 %'],
+    aktion: 'XMAS Sale bis 04.01.: ab 100 € 40 %',
     rabattFuss: 'Der Rabatt wird im Warenkorb abgezogen.',
   },
   en: {
@@ -51,6 +54,7 @@ const TEXTE = {
     haendlerFuss: 'Per colour and length; below 25 pairs the regular price applies.',
     rabattTitel: 'Volume discount:',
     stufen: ['from €8 order value 5 %', 'from €12 8 %', 'from €16 12 %', 'from €25 20 %'],
+    aktion: 'XMAS Sale until 4 Jan: from €100 40 %',
     rabattFuss: 'The discount is deducted in the basket.',
   },
   fr: {
@@ -60,10 +64,12 @@ const TEXTE = {
     haendlerFuss: 'Par couleur et longueur ; en dessous de 25 paires, le prix normal s’applique.',
     rabattTitel: 'Remise sur quantité :',
     stufen: ['dès 8 € d’achat 5 %', 'dès 12 € 8 %', 'dès 16 € 12 %', 'dès 25 € 20 %'],
+    aktion: 'XMAS Sale jusqu’au 4 janv. : dès 100 € 40 %',
     rabattFuss: 'La remise est déduite dans le panier.',
   },
 };
 
+const aktionAktiv = useLaccicoAktion();
 const text = computed(() => TEXTE[locale.value as keyof typeof TEXTE] ?? TEXTE.de);
 const haendlerKlasse = computed(() => props.content?.haendlerKlasse ?? 7);
 const istHaendler = computed(() => (user.value as LaccicoKunde | null)?.classId === haendlerKlasse.value);
@@ -80,6 +86,10 @@ const haendlerStaffel = computed<LaccicoStaffel[]>(() => {
 </script>
 
 <style scoped>
+/* Aktionsstufe in der Aktionsfarbe des Startseiten-Banners (LaccicoAktionsBanner) */
+.laccico-aktion-stufe {
+  color: #a3262a;
+}
 @container (width < 768px) {
   .laccico-rabatt-liste {
     display: inline;

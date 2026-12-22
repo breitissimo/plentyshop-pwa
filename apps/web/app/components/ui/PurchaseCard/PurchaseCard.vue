@@ -279,6 +279,7 @@ import {
   laccicoEndkundenPreis,
   laccicoKartenPreis,
 } from '~~/modules/laccico/runtime/utils/laccicoKarte';
+import { useLaccicoAktion } from '~~/modules/laccico/runtime/utils/laccicoAktion';
 import { laccicoVorratPruefen, laccicoVorratTexte } from '~~/modules/laccico/runtime/utils/laccicoVorrat';
 import LaccicoVersandkostenLink from '~~/modules/laccico/runtime/components/LaccicoVersandkostenLink.vue';
 import LaccicoVergleichKnopf from '~~/modules/laccico/runtime/components/LaccicoVergleichKnopf.vue';
@@ -451,6 +452,7 @@ const priceWithProperties = computed(
  * Händler: Staffelpreis aus Plenty (ab 25/50/100 Paar).
  * Alle anderen: Mengenrabatt auf den Warenwert wie auf der Kachel (`laccicoEndkundenPreis`), der im Warenkorb abgezogen wird.
  */
+const laccicoAktionAktiv = useLaccicoAktion();
 const laccicoPreis = computed(() => {
   const menge = Math.max(1, Number(quantitySelectorValue.value) || 1);
   const aufpreis = getPropertiesPrice(props?.product);
@@ -459,7 +461,7 @@ const laccicoPreis = computed(() => {
     return { preis: priceWithProperties.value, durchgestrichen: 0, prozent: 0 };
   }
   const basis = laccicoKartenPreis(props?.product);
-  return laccicoEndkundenPreis({ ...basis, preis: basis.preis + aufpreis }, menge);
+  return laccicoEndkundenPreis({ ...basis, preis: basis.preis + aufpreis }, menge, laccicoAktionAktiv.value);
 });
 
 const basePriceSingleValue = computed(
