@@ -31,21 +31,21 @@ const localePath = useLocalizedPath();
 const TEXTE = {
   de: {
     titel: 'XMAS Sale',
-    angebot: '40 % Rabatt ab 100 € Warenwert',
+    angebot: '40 % Rabatt ab 50 € Warenwert',
     fuss: 'Bis einschließlich 04.01.2027 · Rabatt wird im Warenkorb abgezogen',
     knopf: 'Farben entdecken',
     ziel: '/farbwelten-entdecken',
   },
   en: {
     titel: 'XMAS Sale',
-    angebot: '40 % off orders from €100',
+    angebot: '40 % off orders from €50',
     fuss: 'Until 4 January 2027 inclusive · discount deducted in the basket',
     knopf: 'Discover colours',
     ziel: '/discover-worlds-of-color',
   },
   fr: {
     titel: 'XMAS Sale',
-    angebot: '40 % de remise dès 100 € d’achat',
+    angebot: '40 % de remise dès 50 € d’achat',
     fuss: 'Jusqu’au 4 janvier 2027 inclus · remise déduite dans le panier',
     knopf: 'Découvrir les couleurs',
     ziel: '/decouvrir-les-univers-de-couleurs',
