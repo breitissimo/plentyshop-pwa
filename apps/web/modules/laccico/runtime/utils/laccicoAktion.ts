@@ -18,8 +18,15 @@ export const LACCICO_AKTION = {
 export const laccicoAktionImZeitraum = (jetzt: number = Date.now()) =>
   jetzt >= LACCICO_AKTION.start && jetzt < LACCICO_AKTION.ende;
 
-/** Aktion aktiv (Zeitraum) oder als Vorschau über `?aktion=vorschau` angefordert. */
+/**
+ * Aktion aktiv (Zeitraum) oder als Vorschau über `?aktion=vorschau` angefordert. Die Vorschau wird beim ersten Aufruf
+ * gemerkt (useState), weil der Shop den Adresszusatz nach dem Laden entfernt (geprüft 22.12. in Shop 6).
+ */
 export const useLaccicoAktion = () => {
   const route = useRoute();
-  return computed(() => laccicoAktionImZeitraum() || route.query.aktion === 'vorschau');
+  const vorschau = useState('laccicoAktionVorschau', () => route.query.aktion === 'vorschau');
+  if (route.query.aktion === 'vorschau') {
+    vorschau.value = true;
+  }
+  return computed(() => laccicoAktionImZeitraum() || vorschau.value);
 };
