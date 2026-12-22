@@ -44,7 +44,7 @@ const TEXTE = {
     haendlerFuss: 'Je Farbe und Länge, unter 25 Paar gilt der normale Preis.',
     rabattTitel: 'Mengenrabatt:',
     stufen: ['ab 8 € Warenwert 5 %', 'ab 12 € 8 %', 'ab 16 € 12 %', 'ab 25 € 20 %'],
-    aktion: 'XMAS Sale bis 04.01.: ab 100 € 40 %',
+    aktion: 'XMAS Sale bis 04.01.: ab 50 € 40 %',
     rabattFuss: 'Der Rabatt wird im Warenkorb abgezogen.',
   },
   en: {
@@ -54,7 +54,7 @@ const TEXTE = {
     haendlerFuss: 'Per colour and length; below 25 pairs the regular price applies.',
     rabattTitel: 'Volume discount:',
     stufen: ['from €8 order value 5 %', 'from €12 8 %', 'from €16 12 %', 'from €25 20 %'],
-    aktion: 'XMAS Sale until 4 Jan: from €100 40 %',
+    aktion: 'XMAS Sale until 4 Jan: from €50 40 %',
     rabattFuss: 'The discount is deducted in the basket.',
   },
   fr: {
@@ -64,7 +64,7 @@ const TEXTE = {
     haendlerFuss: 'Par couleur et longueur ; en dessous de 25 paires, le prix normal s’applique.',
     rabattTitel: 'Remise sur quantité :',
     stufen: ['dès 8 € d’achat 5 %', 'dès 12 € 8 %', 'dès 16 € 12 %', 'dès 25 € 20 %'],
-    aktion: 'XMAS Sale jusqu’au 4 janv. : dès 100 € 40 %',
+    aktion: 'XMAS Sale jusqu’au 4 janv. : dès 50 € 40 %',
     rabattFuss: 'La remise est déduite dans le panier.',
   },
 };
